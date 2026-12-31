@@ -4,6 +4,13 @@ import { $, abrir, delServidor } from './navegador'
 
 beforeAll(() => abrir('/criterios/'))
 
+test('el pie enlaza a Brechas España con su bandera entre los registros de otros países', () => {
+  const lista = $('footer ul[aria-labelledby="hermanos"]')
+  const enlace = $('a[href="https://brechas.es/"]', lista)
+  expect(enlace.textContent).toContain('Brechas España')
+  expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
+
 test('el pie acredita el original y explica el uso de cookies en la edición boliviana', () => {
   const pie = $('footer .credito')
   expect($('a[href="https://github.com/midudev/brechas.es"]', pie).textContent).toBe('midudev')
