@@ -1,41 +1,28 @@
-[![Portada de brechas.es con las últimas brechas del registro y la gráfica de notificaciones mensuales](.github/portada.png)](https://brechas.es)
+# Brechas Bolivia 🇧🇴
 
-# brechas.es
+Brechas Bolivia es un **fork independiente de [midudev/brechas.es](https://github.com/midudev/brechas.es)**, el registro ciudadano creado por [Miguel Ángel Durán (midudev)](https://github.com/midudev). Su objetivo es documentar incidentes de seguridad y posibles exposiciones de datos personales en Bolivia para que las personas afectadas puedan consultar las fuentes y saber cómo actuar.
 
-Registro público de brechas de seguridad y exposición de datos personales en España. Cada ficha recoge la empresa, la fecha, los datos afectados, el nivel de riesgo y las fuentes públicas del caso.
+El diseño, la huella y la arquitectura con Astro y Cloudflare Workers proceden de [brechas.es](https://brechas.es/). Las decisiones editoriales, los datos y los canales de contacto de la edición boliviana son responsabilidad de este fork.
 
-[Castellano](https://brechas.es) · [Català](https://brechas.es/ca/) · [Manifiesto](https://brechas.es/manifiesto/) · [Avisar en privado](https://brechas.es/avisar/)
+## Estado del proyecto
 
-## Qué incluye
+La adaptación está en revisión local antes de su publicación. Por ahora, esta rama contiene el código de referencia de la edición española. El dominio previsto es `brechasbo.com`. Los datos de ejemplo y las instrucciones técnicas heredadas corresponden a España.
 
-- **Registro:** brechas, empresas e instituciones con buscador y filtros por año, riesgo, sector, tipo de dato y entidades con más de una brecha. Los [criterios](https://brechas.es/criterios/) explican cómo se verifican los casos.
-- **Estadísticas:** los informes mensuales de la Agencia Española de Protección de Datos (AEPD), con descarga en CSV y JSON.
-- **Telegram:** el canal [@brechas_es](https://t.me/brechas_es) avisa de las nuevas brechas.
-- **RSS** en [castellano](https://brechas.es/rss.xml) y [catalán](https://brechas.es/ca/rss.xml) para seguir las nuevas fichas desde un lector.
-- **Avisos privados:** un formulario que cifra el mensaje en el navegador y funciona sin nombre ni correo.
+## Alcance de la adaptación
 
-## MCP
+- Las fichas citan fuentes públicas y distinguen los hechos confirmados de las investigaciones en curso. Si falta evidencia para evaluar el riesgo, la ficha indica «Sin determinar».
+- Las guías usan términos locales, como cédula de identidad y cuenta bancaria, y remiten a recursos de Bolivia.
+- Las estadísticas y las descargas CSV y JSON describen las fichas del registro. Su cobertura es parcial y no permite estimar el total nacional de incidentes.
+- La huella conserva el dibujo original con los colores de la bandera boliviana. La interfaz y el canal RSS están en castellano.
 
-La herramienta `search_breaches` permite consultar el registro público de brechas.es. Busca por empresa u organismo, fecha del aviso, nivel de riesgo, tipo de dato expuesto o texto de los datos afectados. Si preguntas por una entidad concreta, devuelve sus fichas completas con las fuentes. En el resto de búsquedas da un resumen y el enlace a cada ficha. Es para consultar, no para copiar el registro: admite 100 búsquedas al día por IP. En [brechas.es/conectar](https://brechas.es/conectar/) están los pasos para Claude, ChatGPT y otros programas.
+## Cómo colaborar
 
-### Codex
+Para corregir una ficha o proponer un caso ya público, incluye la fuente, la fecha y el dato que permite verificar. Para cambios de código, explica cómo probarlos. Dirige las propuestas sobre Bolivia a [este fork](https://github.com/ozzyoss77/brechas-bolivia).
 
-```bash
-codex mcp add brechas-es --url https://brechas.es/mcp
-```
+Todo lo que publiques en GitHub será visible. Evita compartir datos personales, archivos filtrados o mensajes confidenciales. Consulta la [política de seguridad](.github/SECURITY.md).
 
-### Claude Code
+## Créditos y licencia
 
-```bash
-claude mcp add --transport http brechas-es https://brechas.es/mcp
-```
+Gracias a midudev y a quienes contribuyen a [brechas.es](https://github.com/midudev/brechas.es). Esta adaptación parte de la [revisión `979c7c6`](https://github.com/midudev/brechas.es/tree/979c7c6914567f70b3fbb3fd6d0194fa8453d5f3) y conserva la [licencia MIT y el aviso de autoría originales](LICENSE).
 
-## Colaborar
-
-Puedes abrir una propuesta de cambio con una corrección, una mejora o un incidente **ya público**. Incluye la fuente. Las incidencias y las propuestas de cambio de GitHub son públicas. Para información confidencial consulta [SECURITY.md](.github/SECURITY.md).
-
-Para instalar el proyecto, añadir un incidente o actualizar las estadísticas, sigue [DEVELOPMENT.md](DEVELOPMENT.md).
-
-## Licencia
-
-El código se distribuye bajo la [licencia MIT](LICENSE). Los nombres y logotipos de las empresas pertenecen a sus titulares y se utilizan para identificar las fichas del registro. Los iconos que requieren atribución figuran en [public/logos/LICENSE.md](public/logos/LICENSE.md).
+Inter y Source Serif 4 se distribuyen bajo la [licencia OFL](src/fonts/OFL.txt). Los nombres y logotipos corresponden a sus titulares. Consulta las [atribuciones de los iconos](public/logos/LICENSE.md).

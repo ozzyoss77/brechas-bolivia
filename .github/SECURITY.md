@@ -1,5 +1,7 @@
-# Avisos confidenciales
+# Seguridad de Brechas Bolivia
 
-Si conoces una brecha que todavía no se ha hecho pública o has encontrado un problema de seguridad en esta web, usa el [formulario cifrado](https://brechas.es/avisar/).
+Este repositorio es público. No adjuntes datos personales, credenciales, mensajes privados, archivos filtrados, detalles de explotación ni información que pueda identificar a una fuente o víctima. Las correcciones deben citar publicaciones verificables.
 
-Evita abrir una incidencia pública con información sensible. Describe el problema sin incluir datos personales, contraseñas, archivos ni muestras de información filtrada. El formulario no solicita datos de contacto y no permite responder al remitente.
+La edición boliviana está en revisión. Aún no se ha habilitado un canal privado para recibir avisos reales. Usa solo información ficticia en pruebas locales. Los canales de brechas.es corresponden al equipo de la edición española.
+
+Para orientación sobre incidentes en Bolivia, consulta el [Centro de Gestión de Incidentes Informáticos](https://cgii.gob.bo/).
