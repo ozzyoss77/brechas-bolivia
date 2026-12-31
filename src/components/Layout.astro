@@ -5,8 +5,7 @@ import Externo from './Externo.astro'
 import Icon from './Icon.astro'
 import Huella from './Huella.astro'
 import Transiciones from './Transiciones.astro'
-import { autor } from '../data/autor'
-import { idioma, enCa, sinIdioma } from '../data/idioma'
+import { idioma, sinIdioma } from '../data/idioma'
 import { hermanos } from '../data/hermanos'
 import { iconosLista, icons, type SvgIconName } from '../data/iconos'
 import { articleData, fecha } from '../data/registro'
@@ -49,38 +48,21 @@ const path = original.endsWith('/') ? original : original + '/'
 const home = path === '/'
 const absolute = (ruta: string) => origin + enlace(ruta)
 const canonical = absolute(path)
-const alternates = { es: origin + path, ca: origin + enCa(path), 'x-default': origin + path }
-// Se mantienen las búsquedas y el orden al cambiar de idioma, fuera de las URL canónicas.
-const query = new URLSearchParams()
-if (/^\/(brechas|empresas|instituciones)\//.test(path)) {
-  for (const key of ['q', 'orden']) {
-    const value = Astro.url.searchParams.get(key)
-    if (value) query.set(key, value)
-  }
-}
-const cambio = (ca ? path : enCa(path)) + (query.size ? '?' + query : '')
-const image = origin + (home && !ca ? '/registro.png' : '/og' + enlace(imagePath ?? path).slice(0, -1) + '.png')
+const image = origin + (home ? '/og/registro.png' : '/og' + enlace(imagePath ?? path).slice(0, -1) + '.png')
 const lema = t(
-  'Registro público de brechas de seguridad y exposición de datos personales en España',
+  'Registro público de brechas de seguridad y exposición de datos personales en Bolivia',
   'Registre públic de bretxes de seguretat i exposició de dades personals a Espanya',
 )
-const imageAlt = home ? 'brechas.es · ' + lema : article ? article.company + ' · ' + article.headline : title
-const telegram = 'https://t.me/brechas_es'
+const imageAlt = home ? 'brechasbo.com · ' + lema : article ? article.company + ' · ' + article.headline : title
 const publisher = {
   '@type': 'Organization',
   '@id': origin + '/#organizacion',
-  name: 'brechas.es',
+  name: 'brechasbo.com',
   url: absolute('/'),
   logo: { '@type': 'ImageObject', url: origin + '/icon-512.png', width: 512, height: 512 },
   description: lema,
   publishingPrinciples: absolute('/criterios/'),
-  sameAs: [autor.github + '/brechas.es', telegram],
-  founder: {
-    '@type': 'Person',
-    name: autor.nombre,
-    alternateName: 'midudev',
-    sameAs: [autor.linkedin, autor.github],
-  },
+  sameAs: ['https://github.com/ozzyoss77/brechas-bolivia'],
 }
 const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
@@ -102,10 +84,10 @@ const nested =
 const site = {
   '@type': 'WebSite',
   '@id': absolute('/#website'),
-  name: 'brechas.es',
-  alternateName: t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya'),
+  name: 'brechasbo.com',
+  alternateName: t('Registro de brechas de seguridad en Bolivia', 'Registre de bretxes de seguretat a Espanya'),
   url: absolute('/'),
-  inLanguage: lang + '-ES',
+  inLanguage: lang + '-BO',
   publisher: { '@id': publisher['@id'] },
 }
 const page = {
@@ -113,7 +95,7 @@ const page = {
   name: title,
   description,
   url: canonical,
-  inLanguage: lang + '-ES',
+  inLanguage: lang + '-BO',
   isPartOf: { '@id': site['@id'] },
   publisher: { '@id': publisher['@id'] },
   ...(modified && { dateModified: modified }),
@@ -156,15 +138,11 @@ const page = {
       url: canonical,
       name: title,
       description,
-      inLanguage: 'es-ES',
+      inLanguage: 'es-BO',
       isAccessibleForFree: true,
       license: dataset.licencia,
-      creator: {
-        '@type': 'Organization',
-        name: 'Agencia Española de Protección de Datos',
-        url: 'https://www.aepd.es/',
-      },
-      spatialCoverage: t('España', 'Espanya'),
+      creator: { '@id': publisher['@id'] },
+      spatialCoverage: t('Bolivia', 'Espanya'),
       temporalCoverage: dataset.periodo,
       isBasedOn: dataset.fuentes,
       distribution: dataset.archivos.map(([encodingFormat, url]) => ({
@@ -209,6 +187,9 @@ const schema = noindex
           : []),
       ],
     }
+const telegram = import.meta.env.PUBLIC_TELEGRAM
+const canal: [string, string, SvgIconName][] = telegram && /^[A-Za-z0-9_]+$/.test(telegram)
+  ? [['Canal de Telegram', 'https://t.me/' + telegram, 'telegram']] : []
 // Todas las secciones salen en el pie. Las que llevan icono, también en el menú lateral.
 const secciones: [string, [string, string, SvgIconName?][]][] = [
   [
@@ -231,7 +212,7 @@ const secciones: [string, [string, string, SvgIconName?][]][] = [
       [t('Guías', 'Guies'), '/guias/', 'salvavidas'],
       [t('Mis empresas', 'Les meves empreses'), '/mis-empresas/', 'marcador'],
       [t('Conectar tu IA', 'Connecta la teva IA'), '/conectar/', 'asistente'],
-      ['Canal de Telegram', telegram, 'telegram'],
+      ...canal,
       ['Canal RSS', '/rss.xml', 'rss'],
     ],
   ],
@@ -247,7 +228,7 @@ const secciones: [string, [string, string, SvgIconName?][]][] = [
     t('Colabora', 'Col·labora'),
     [
       [t('Avisar de una brecha', 'Avisa d’una bretxa'), '/avisar/', 'sobre'],
-      [t('Código fuente', 'Codi font'), 'https://github.com/midudev/brechas.es', 'codigo'],
+      [t('Código fuente', 'Codi font'), 'https://github.com/ozzyoss77/brechas-bolivia', 'codigo'],
     ],
   ],
 ]
@@ -272,26 +253,24 @@ const actual = (href: string) =>
     {transiciones && <Transiciones />}
     <title>{conMarca(title)}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
-    <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32" />
+    <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png?v=3" />
     <link rel="manifest" href={enlace('/site.webmanifest?v=4')} />
     {noindex ? (
       <meta name="robots" content="noindex" />
     ) : (
       <>
         <link rel="canonical" href={canonical} />
-        {Object.entries(alternates).map(([hreflang, href]) => <link rel="alternate" {hreflang} {href} />)}
         <meta name="robots" content="max-image-preview:large" />
-        <link rel="alternate" type="application/rss+xml" title={t('Últimas brechas · brechas.es', 'Últimes bretxes · brechas.es')} href={absolute('/rss.xml')} />
+        <link rel="alternate" type="application/rss+xml" title={t('Últimas brechas · brechasbo.com', 'Últimes bretxes · brechasbo.com')} href={absolute('/rss.xml')} />
         {dataset?.archivos.map(([type, url]) => (
           <link rel="alternate" type={type} href={origin + url} />
         ))}
         {esArticulo && modified && <meta property="article:modified_time" content={modified} />}
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={site.name} />
-        <meta property="og:locale" content={lang + '_ES'} />
-        <meta property="og:locale:alternate" content={t('ca_ES', 'es_ES')} />
+        <meta property="og:locale" content={lang + '_BO'} />
         <meta property="og:type" content={esArticulo ? 'article' : 'website'} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
@@ -332,16 +311,7 @@ const actual = (href: string) =>
     <header class:list={['frame', anuario ? 'cabecera-anual' : 'lateral']}>
       <a href={enlace('/')} class="brand">
         <Huella id="huella-g" width={30} height={32} />
-        brechas.es
-      </a>
-      <a id="idioma" href={cambio} hreflang={t('ca', 'es')} lang={t('ca', 'es')}
-        aria-label={t('Canvia al català', 'Cambiar al castellano')}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5" />
-          <ellipse cx="12" cy="12" rx="4" ry="9.5" />
-          <path d="M2.5 12h19" />
-        </svg>
-        {t('Català', 'Castellano')}
+        brechasbo.com
       </a>
       <slot name="acciones" />
       <button class="abrir-menu" hidden={anuario} type="button" popovertarget="menu" aria-label={t('Abrir el menú', 'Obre el menú')}>
@@ -418,14 +388,14 @@ const actual = (href: string) =>
               viewBox="0 0 72 76"
               aria-hidden="true"
               fill="none"
-              stroke="#c9201f"
+              stroke="url(#tricolor)"
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="3.6"
             >
               <use href="#huella-g" />
             </svg>
-            brechas.es
+            brechasbo.com
           </a>
           <p>{lema}</p>
         </div>
@@ -465,13 +435,9 @@ const actual = (href: string) =>
           </ul>
         </div>
         <p class="credito">
-          {ca ? <>
-            Creat per <a href={enlace('/criterios/#responsable')}>midudev</a>, sense patrocinadors. Aquest web no fa servir
-            galetes, tret de <a href={enlace('/criterios/#cookies')}>la de seguretat del formulari d’avisos</a>.
-          </> : <>
-            Creado por <a href="/criterios/#responsable">midudev</a>, sin patrocinadores. Esta web no usa
-            cookies, salvo <a href="/criterios/#cookies">la de seguridad del formulario de avisos</a>.
-          </>}
+          Adaptación para Bolivia de <a href="https://brechas.es/">brechas.es</a>,
+          creado por <a href="https://github.com/midudev/brechas.es">midudev</a>.
+          <a href="/criterios/#privacidad">Privacidad</a>
         </p>
       </div>
     </footer>
@@ -484,12 +450,6 @@ const actual = (href: string) =>
     )}
     <script>
       import '../pwa'
-
-      // Los fragmentos nunca llegan al servidor. Se conservan también al cambiar de idioma.
-      const idioma = document.querySelector<HTMLAnchorElement>('#idioma')!
-      const ancla = () => { idioma.hash = location.hash }
-      ancla()
-      addEventListener('hashchange', ancla)
 
       // Si no se cierra, tapa la página al girar una tableta o al volver atrás
       const cerrar = () => document.getElementById('menu')!.hidePopover()

@@ -1,7 +1,7 @@
 import { type Riesgo, riesgos } from './registro.ts'
 
 // La portada, el gráfico de riesgo y las imágenes para compartir usan los mismos trazos.
-export const tintas = ['#ff6c92', '#ffbc68', '#aa9fff', '#73edd6'] as const
+export const tintas = ['#ff6c92', '#ffbc68', '#aa9fff', '#73edd6', '#e0deed'] as const
 export const fondoAnual = '#25194a'
 
 /** Crestas de la huella de brechas.es, en un cuadrado de 600 unidades. Cada
@@ -29,7 +29,7 @@ function cresta(radio: number) {
 
 export function huellaAnual(fichas: { riesgo: Riesgo }[]) {
   const total = fichas.length
-  const surcos = Math.min(14, Math.max(1, Math.floor(total / 3)))
+  const surcos = Math.min(14, Math.max(1, Math.min(total, 4), Math.floor(total / 3)))
   const paso = 252 / surcos
   const ancho = Math.round(paso * 0.63)
   const curvas = Array.from({ length: surcos }, (_, i) => cresta(252 - i * paso))
@@ -39,7 +39,7 @@ export function huellaAnual(fichas: { riesgo: Riesgo }[]) {
   for (const { largo, punto } of curvas) {
     // Redondear el acumulado evita perder o inventar fichas entre dos surcos.
     acumulado += largo
-    const n = Math.round((total * acumulado) / recorrido) - trazos.length
+    const n = total === surcos ? 1 : Math.round((total * acumulado) / recorrido) - trazos.length
     for (let i = 0; i < n; i++) {
       const salto = largo / n
       const margen = Math.min(ancho * 0.78, salto * 0.36)

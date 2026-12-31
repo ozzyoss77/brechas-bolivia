@@ -15,6 +15,7 @@ const coletillas =
 
 // Lo que se escribe con varias palabras y las fichas dicen con una
 const expresiones: [RegExp, string][] = [
+  [/\b(?:cedulas?(?: de identidad)?|ci)\b/g, 'dni'],
   [/\b(?:numeros? de )?carnet?s? (?:de |d')identi(?:dad|tat)\b/g, 'dni'],
   [/\b(?:numeros? de )?(?:cuentas?|comptes?) (?:bancari[ao]?s?|corrientes?|corrents?)\b/g, 'iban'],
   [/\bnumeros? de (?:cuenta|compte)s?\b/g, 'iban'],

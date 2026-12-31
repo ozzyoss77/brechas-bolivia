@@ -40,7 +40,7 @@ export function laminaAnual(brechas, ca, vertical) {
 
   const titular = t('La huella', 'L’empremta')
   const segunda = t('de 2026', 'del 2026')
-  const avisos = total + t(' avisos de brechas en España', ' avisos de bretxes a Espanya')
+  const avisos = total + t(' avisos de brechas en Bolivia', ' avisos de bretxes a Espanya')
   const corte =
     t('Último aviso del ', 'Últim avís ' + articleData(ultimoAviso, 'de')) +
     fecha(ultimoAviso, false, ca)
@@ -52,9 +52,9 @@ export function laminaAnual(brechas, ca, vertical) {
     huella(130, 375, 820)
     texto(t('Riesgo estimado por aviso', 'Risc estimat per avís'), 540, 1260, 45, { serif: true })
     for (const [i, { riesgo, cantidad }] of niveles.entries()) {
-      const x = 181 + 239 * i
+      const x = ((i + 0.5) * w) / niveles.length
       texto(String(cantidad), x, 1394, 97, { color: tintas[i] })
-      texto(nivel(riesgo, ca), x, 1459, 40)
+      texto(nivel(riesgo, ca), x, 1459, 36, { max: w / niveles.length - 16 })
     }
     texto(
       pendientes + t(' casos con alcance por confirmar', ' casos amb l’abast per confirmar'),
@@ -64,10 +64,13 @@ export function laminaAnual(brechas, ca, vertical) {
       { color: claro },
     )
     texto(corte, 540, 1631, 39, { color: claro })
-    texto(t('brechas.es/2026/', 'brechas.es/ca/2026/'), 540, 1790, 70, { serif: true, color: tintas[1] })
+    texto(t('brechasbo.com/2026/', 'brechasbo.com/ca/2026/'), 540, 1790, 70, {
+      serif: true,
+      color: tintas[1],
+    })
   } else {
     huella(598, 19, 592)
-    texto('brechas.es', 69, 91, 48, { serif: true, color: tintas[1] })
+    texto('brechasbo.com', 69, 91, 48, { serif: true, color: tintas[1] })
     texto(titular, 65, 260, ca ? 117 : 134, { serif: true, max: 555 })
     texto(segunda, 65, 389, 134, { serif: true, max: 555 })
     texto(avisos, 68, 504, 36, { max: 550 })

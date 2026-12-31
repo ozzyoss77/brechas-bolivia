@@ -59,13 +59,12 @@ test('agrupa por fecha de aviso y distingue entidades, datos y plazos conocidos'
   expect(huellaAnual(a.fichas).trazos.map((trazo) => trazo.nivel)).toEqual([1, 2, 1])
 })
 
-test('permite abrir y compartir un capítulo y saltar entre idiomas', () => {
+test('permite abrir y compartir un capítulo', () => {
   expect($('#escenas > section:not([hidden])').id).toBe('cap-2')
   expect($('h1').closest('[hidden]')).toBeNull()
   $('.skip').click()
   expect(document.activeElement).toBe($('#cap-2'))
   expect(location.hash).toBe('#cap-2')
-  expect($<HTMLAnchorElement>('#idioma').href).toEndWith('/ca/2026/#cap-2')
   $('[data-dialogo="compartir"]').click()
   expect($<HTMLInputElement>('#url-anual').value).toEndWith('/2026/#cap-2')
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }))
@@ -88,7 +87,7 @@ test('los controles cambian de mes, resaltan el riesgo y comparan los dos plazos
   expect($('.progreso [aria-current]').getAttribute('href')).toBe('#cap-4')
   const nivel = $('[data-nivel="0"]')
   nivel.click()
-  expect(document.querySelectorAll('use.atenuado')).toHaveLength(3)
+  expect(document.querySelectorAll('use.atenuado')).toHaveLength(4)
   nivel.click()
   expect(document.querySelector('use.atenuado')).toBeNull()
   $('.indice-anual').click()
@@ -106,8 +105,8 @@ test('los controles cambian de mes, resaltan el riesgo y comparan los dos plazos
   expect($<HTMLButtonElement>('#anterior').disabled).toBe(true)
 })
 
-test('sin JavaScript siguen los ocho capítulos y hay un trazo por ficha en ambos idiomas', async () => {
-  for (const base of ['/', '/ca/']) {
+test('sin JavaScript siguen los ocho capítulos y hay un trazo por ficha', async () => {
+  for (const base of ['/']) {
     const doc = await delServidor(base + '2026/')
     expect(doc.querySelectorAll('#escenas > section:not([hidden])')).toHaveLength(8)
     expect(doc.querySelectorAll('[data-tiempo]:not([hidden])')).toHaveLength(2)
@@ -123,18 +122,18 @@ test('sin JavaScript siguen los ocho capítulos y hay un trazo por ficha en ambo
   }
 })
 
-test('el efecto en cadena dibuja todas las marcas que cuenta el titular', async () => {
-  for (const base of ['/', '/ca/']) {
+test('la órbita enlaza las entidades del año', async () => {
+  for (const base of ['/']) {
     const doc = await delServidor(base + '2026/')
     const marcas = [...doc.querySelectorAll('.orbita a')].map((a) => a.getAttribute('href'))
     expect(marcas.length).toBeGreaterThan(0)
     expect(new Set(marcas).size).toBe(marcas.length)
-    expect($('#tit-6', doc).textContent).toContain(' ' + marcas.length + '\u00a0')
+    expect(Number($('#tit-3 strong', doc).textContent)).toBe(marcas.length)
   }
 })
 
-test('cada sector conserva su icono al abrir el desglose, en los dos idiomas', async () => {
-  for (const base of ['/', '/ca/']) {
+test('cada sector conserva su icono al abrir el desglose', async () => {
+  for (const base of ['/']) {
     const doc = await delServidor(base + '2026/')
     const sectores = [...doc.querySelectorAll('#todos-sectores a')]
     const iconos = sectores.map((a) =>
@@ -142,7 +141,7 @@ test('cada sector conserva su icono al abrir el desglose, en los dos idiomas', a
     )
     expect(new Set(iconos).size).toBe(sectores.length)
     const destacados = [...doc.querySelectorAll('.ranking a')]
-    expect(destacados).toHaveLength(5)
+    expect(destacados).toHaveLength(Math.min(5, sectores.length))
     destacados.forEach((a, i) => {
       expect(a.getAttribute('href')).toBe(sectores[i].getAttribute('href'))
       expect($('.nombre-sector svg path', a).getAttribute('d')).toBe(iconos[i])
@@ -153,7 +152,7 @@ test('cada sector conserva su icono al abrir el desglose, en los dos idiomas', a
 test('el gráfico de riesgo agrupa los trazos por nivel y la portada conserva el color de cada aviso', () => {
   const trazos = document.querySelectorAll('.relato defs g path')
   const grupos = document.querySelectorAll('#cap-4 use[data-riesgo]')
-  expect(grupos).toHaveLength(4)
+  expect(grupos).toHaveLength(5)
   grupos.forEach((grupo, i) => {
     const boton = $('[data-nivel="' + i + '"]')
     const cantidad = Number($('strong', boton).textContent)

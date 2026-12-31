@@ -38,7 +38,40 @@ export async function arrancar() {
 if (import.meta.main) {
   const { puerto, parar } = await arrancar()
   try {
-    const pruebas = Bun.spawn([process.execPath, 'test', '--isolate', ...Bun.argv.slice(2)], {
+    // Las demás pruebas usan fichas de la muestra española o sus rutas en catalán.
+    const bolivia = [
+      'aislamiento',
+      'anuario',
+      'avisar',
+      'cf',
+      'columnas',
+      'conectar',
+      'cronologia',
+      'cve',
+      'detalle',
+      'leer-aviso',
+      'limite',
+      'limite-red',
+      'menu',
+      'mis-empresas-sin-registro',
+      'parrafos',
+      'plazos',
+      'pwa',
+      'registro',
+      'seguridad',
+      'tema',
+      'textos',
+    ].map((nombre) => 'e2e/' + nombre + '.test.ts')
+    const seleccion = Bun.argv.slice(2)
+    if (!seleccion.length) {
+      const revision = Bun.spawn(['node', 'scripts/verificar.mjs', 'http://localhost:' + puerto], {
+        cwd: raiz,
+        stdio: ['inherit', 'inherit', 'inherit'],
+      })
+      if (await revision.exited) throw new Error('Falló la comprobación del Worker')
+    }
+    const archivos = seleccion.length ? seleccion : bolivia
+    const pruebas = Bun.spawn([process.execPath, 'test', '--isolate', ...archivos], {
       cwd: raiz,
       stdio: ['inherit', 'inherit', 'inherit'],
       env: { ...process.env, BRECHAS_PUERTO_E2E: puerto },

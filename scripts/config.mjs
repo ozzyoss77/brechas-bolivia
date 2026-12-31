@@ -10,9 +10,9 @@ if (remoto && !(BRECHAS_DB_ID && BRECHAS_KV_ID && BRECHAS_ZONE_ID && BRECHAS_ACC
   throw new Error('Faltan identificadores de producción en Workers Builds')
 }
 // Identificador de la base de datos local cuando no hay ninguna cuenta de Cloudflare configurada.
-const sinCuenta = '00000000-0000-4000-8000-000000000000'
+const sinCuenta = '00000000-0000-4000-8000-000000000591'
 
-/** @type {{accountId?:string,baseDatos:string,namespace?:string,zona?:string,regla?:string,workersDevTemporal?:boolean}} */
+/** @type {{accountId?:string,baseDatos:string,namespace?:string,zona?:string,regla?:string}} */
 export const config = remoto
   ? {
       accountId: BRECHAS_ACCOUNT_ID,
@@ -22,5 +22,22 @@ export const config = remoto
     }
   : { baseDatos: sinCuenta, ...local }
 
-/** Hay una D1 remota de la que leer: la de Workers Builds o la de `config.local.json`. */
+/** La configuración identifica una D1 remota de Workers Builds o la de `config.local.json`. */
 export const conCuenta = config.baseDatos !== sinCuenta
+
+// La vista previa y la compilación local no necesitan recursos de producción.
+if (import.meta.main) {
+  if (!(conCuenta && config.accountId && config.namespace && config.zona))
+    throw Error('Antes de desplegar configura la cuenta, la zona, D1 y KV de Brechas Bolivia.')
+  if (process.argv.includes('--prebuilt')) {
+    const archivo = '.cloudflare/output/v1/workers/default/worker.config.json'
+    const worker = JSON.parse(readFileSync(archivo, 'utf8'))
+    if (
+      worker.name !== 'brechas-bolivia' ||
+      worker.env.DB.id !== config.baseDatos ||
+      worker.env.AVISOS.id !== config.namespace ||
+      !worker.domains.includes('brechasbo.com')
+    )
+      throw Error('Vuelve a compilar con la configuración de producción de Brechas Bolivia.')
+  }
+}

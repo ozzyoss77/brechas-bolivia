@@ -14,7 +14,8 @@ import '../styles/anuario.css'
 export const prerender = true
 
 const { ca, t, enlace, lang } = idioma(Astro.url)
-const a = anuario(registro(ca).brechas)
+const { brechas, origenes } = registro(ca)
+const a = anuario(brechas)
 const { ancho, trazos } = huellaAnual(a.fichas)
 // Un mismo dibujo para las dos huellas. Los surcos se recorren de fuera hacia dentro.
 const grupos = a.niveles.map(({ cantidad }, i) => {
@@ -26,7 +27,7 @@ const lista = ruta('brechas', { anio }, ca)
 const resumen = enlace('/2026/resumen.png')
 const ultimo = a.ultimoAviso!
 const mesPico = a.meses.findIndex((mes) => mes.length === a.maximo)
-const mesLargo = new Intl.DateTimeFormat(lang + '-ES', { month: 'long', timeZone: 'UTC' })
+const mesLargo = new Intl.DateTimeFormat(lang + '-BO', { month: 'long', timeZone: 'UTC' })
 const meses = a.meses.map((casos, i) => {
   const nombre = mesLargo.format(new Date(Date.UTC(Number(anio), i, 1)))
   const n = casos.length
@@ -38,8 +39,8 @@ const plazos = [
   { nombre: t('Desde la detección', 'Des de la detecció'), ...a.deteccion },
   { nombre: t('Desde el incidente', 'Des de l’incident'), ...a.incidente },
 ]
-const numero = (n: number) => n.toLocaleString(lang + '-ES')
-const identificacion = a.categorias.find((d) => d.dato === 'dni')!.cantidad
+const numero = (n: number) => n.toLocaleString(lang + '-BO')
+const conDatos = a.fichas.filter(b => b.expuestos.length).length
 const alto = a.niveles[0].cantidad + a.niveles[1].cantidad
 const capitulos = [
   t('Portada', 'Portada'),
@@ -47,11 +48,16 @@ const capitulos = [
   t('Sectores', 'Sectors'),
   t('Riesgo', 'Risc'),
   t('Datos personales', 'Dades personals'),
-  t('El efecto en cadena', 'L’efecte en cadena'),
+  t('Entidades', 'L’efecte en cadena'),
   t('Tiempo de aviso', 'Temps d’avís'),
   t('Resumen', 'Resum'),
 ]
-const marcas = [...new Map(a.yotpo.map((b) => [b.empresa, b])).values()]
+// Si varias entidades comparten un proveedor documentado, recuperar la vista de la cadena.
+const porOrigen = Map.groupBy(a.fichas.filter(b => b.origen), b => b.origen)
+const cadena = [...porOrigen.values()].sort((x, y) => y.length - x.length)
+  .find(casos => new Set(casos.map(b => b.empresa)).size > 1)
+const proveedor = origenes.find(o => o.id === cadena?.[0].origen)
+const marcas = [...new Map((cadena ?? a.fichas).map((b) => [b.empresa, b])).values()]
 const giro = 225
 // Los logos encogen al sumar marcas para que ninguno tape a su vecino.
 const radio = marcas.length > 8 ? Math.round(129 * Math.sin(Math.PI / marcas.length)) : 49
@@ -72,10 +78,10 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
 <Layout
   anuario
-  title={titulo + t(' · Brechas de seguridad en España', ' · Bretxes de seguretat a Espanya')}
+  title={titulo + t(' · Brechas de seguridad en Bolivia', ' · Bretxes de seguretat a Espanya')}
   description={ca
     ? 'Un recorregut interactiu pels ' + a.total + ' avisos de bretxes del 2026 a Espanya. Explora els sectors, les dades en risc i quant es va trigar a avisar.'
-    : 'Un recorrido interactivo por los ' + a.total + ' avisos de brechas de 2026 en España. Explora los sectores, los datos en riesgo y cuánto se tardó en avisar.'}
+    : 'Un recorrido interactivo por los ' + a.total + ' avisos de brechas de 2026 en Bolivia. Explora los sectores, los datos en riesgo y cuánto se tardó en avisar.'}
   revision={a.revision}
 >
   <Fragment slot="acciones">
@@ -85,13 +91,13 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
       </svg>
       <span>{t('Compartir', 'Comparteix')}</span>
     </button>
-    <a class="salir" href={enlace('/')} aria-label={t('Volver a brechas.es', 'Torna a brechas.es')}>
+    <a class="salir" href={enlace('/')} aria-label={t('Volver a brechasbo.com', 'Torna a brechasbo.com')}>
       <Icon name="cerrar" size={24} />
     </a>
   </Fragment>
 
   <article class="relato" aria-label={titulo}>
-    <h1 class="sr">{t('Informe de brechas de seguridad en España de 2026', 'Informe de bretxes de seguretat a Espanya del 2026')}</h1>
+    <h1 class="sr">{t('Informe de brechas de seguridad en Bolivia de 2026', 'Informe de bretxes de seguretat a Espanya del 2026')}</h1>
     <svg class="sr" aria-hidden="true" width="0" height="0">
       <defs>
         {grupos.map((grupo, i) => (
@@ -108,7 +114,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
           <p class="bajada">
             {ca
               ? a.total + ' avisos de bretxes a Espanya, ' + a.entidades + ' entitats. Cada traç és un avís i el color indica el risc estimat.'
-              : a.total + ' avisos de brechas en España, ' + a.entidades + ' entidades. Cada trazo es un aviso y su color indica el riesgo estimado.'}
+              : a.total + ' avisos de brechas en Bolivia, ' + a.entidades + ' entidades. Cada trazo es un aviso y su color indica el riesgo estimado.'}
           </p>
           <a class="accion empezar" href="#cap-2">
             {t('Ver el informe', 'Veure l’informe')} <Icon name="arrow" size={20} />
@@ -158,9 +164,8 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
         <div class="texto">
           <h2 id="tit-3"><strong>{a.entidades}</strong> {t('entidades', 'entitats')}</h2>
           <p class="bajada">
-            {ca
-              ? 'Hi ha avisos de ' + a.empresas + ' empreses i ' + a.instituciones + ' institucions. ' + a.reiteradas + (a.reiteradas === 1 ? ' entitat apareix' : ' entitats apareixen') + ' més d’un cop durant l’any.'
-              : 'Hay avisos de ' + a.empresas + ' empresas y ' + a.instituciones + ' instituciones. ' + a.reiteradas + (a.reiteradas === 1 ? ' entidad aparece' : ' entidades aparecen') + ' más de una vez en el año.'}
+            Hay avisos de {a.empresas} {a.empresas === 1 ? 'empresa' : 'empresas'} y {a.instituciones} {a.instituciones === 1 ? 'institución' : 'instituciones'}.
+            {a.reiteradas === 0 ? ' Ninguna entidad se repite este año.' : ' Entidades con más de una ficha este año, ' + a.reiteradas + '.'}
           </p>
           <p class="matiz">{t('Una entidad puede tener varias fichas. El recuento por sector suma avisos.', 'Una entitat pot tenir diverses fitxes. El recompte per sector suma avisos.')}</p>
           <button class="detalle-anual" type="button" data-dialogo="todos-sectores" hidden>
@@ -211,9 +216,8 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
         <div class="texto">
           <h2 id="tit-5">{t('Los datos en juego', 'Les dades en joc')}</h2>
           <p class="bajada">
-            {ca
-              ? 'El DNI, el NIE o el passaport apareixen entre les dades que es podrien haver exposat en ' + identificacion + ' avisos.'
-              : 'El DNI, el NIE o el pasaporte figuran entre los datos que pudieron quedar expuestos en ' + identificacion + ' avisos.'}
+            {conDatos ? 'Hay datos personales identificados en ' + conDatos + ' avisos.' :
+              'Las fuentes aún no confirman la exposición de estas categorías de datos personales.'}
           </p>
           <p class="matiz">{t('Una ficha puede mencionar varios tipos de datos.', 'Una fitxa pot esmentar diversos tipus de dades.')}
             <span class="solo-pantalla">{t(' Elige uno para ver qué hacer si te afecta.', ' Tria’n un per saber què has de fer si t’afecta.')}</span>
@@ -230,15 +234,14 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-6" class="escena cadena" aria-labelledby="tit-6">
         <div class="texto">
-          <h2 id="tit-6">{t('Un ataque,', 'Un atac,')} {marcas.length}&nbsp;{t('marcas', 'marques')}</h2>
-          <p class="bajada">
-            {t('Todas usaban Yotpo, un proveedor de reseñas y programas de fidelización para tiendas en línea.',
-              'Totes feien servir Yotpo, un proveïdor de ressenyes i programes de fidelització per a botigues en línia.')}
-          </p>
-          <p class="matiz solo-pantalla">{t('Elige una marca para leer su aviso.', 'Tria una marca per llegir-ne l’avís.')}</p>
-          <a class="detalle-anual" href={enlace('/proveedores/#yotpo')}>{t('Ver el caso de Yotpo', 'Veure el cas de Yotpo')} <Icon name="arrow" /></a>
+          <h2 id="tit-6">{proveedor ? 'Un ataque, ' + marcas.length + ' entidades' : 'Las entidades de ' + anio}</h2>
+          <p class="bajada">{proveedor ? proveedor.descripcion : 'Cada entidad tiene una ficha con las fechas, las fuentes y la respuesta al incidente.'}</p>
+          <p class="matiz solo-pantalla">Elige una entidad para leer su aviso.</p>
+          <a class="detalle-anual" href={proveedor ? '/proveedores/#' + proveedor.id : lista}>
+            {proveedor ? 'Ver el caso de ' + proveedor.nombre : 'Ver todos los avisos'} <Icon name="arrow" />
+          </a>
         </div>
-        <svg class="orbita" viewBox="0 0 600 600" role="group" aria-label={t('Fichas relacionadas con Yotpo', 'Fitxes relacionades amb Yotpo')}>
+        <svg class="orbita" viewBox="0 0 600 600" role="group" aria-label="Entidades con avisos en 2026">
           <g aria-hidden="true">
             <circle cx="300" cy="286" r={giro} fill="none" stroke="currentColor" opacity=".23" stroke-dasharray="3 7" stroke-width="2" />
             {orbita.map(({ x, y }) => (
@@ -246,7 +249,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
                 fill="none" stroke="currentColor" stroke-width="3" />
             ))}
             <circle cx="300" cy="286" r="82" fill="currentColor" />
-            <text x="300" y="298" text-anchor="middle" class="centro">Yotpo</text>
+            <text x="300" y="298" text-anchor="middle" class="centro">{proveedor?.nombre ?? anio}</text>
           </g>
           {orbita.map(({ x, y, nombre, lineas, slug, empresa }) => (
             <g transform={'translate(' + x + ' ' + y + ')'}>
@@ -286,7 +289,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
               <span>{nombre}</span>
               <strong>{mediana == null ? '—' : numero(mediana)}</strong>
               <b>{mediana === 1 ? t('día', 'dia') : t('días', 'dies')}</b>
-              <span>Mediana de {casos}{casos === 1 ? t(' caso', ' cas') : ' casos'}</span>
+              <span>{casos ? 'Mediana de ' + casos + (casos === 1 ? ' caso' : ' casos') : 'Sin fechas suficientes'}</span>
             </div>
           ))}
         </div>
@@ -310,10 +313,10 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
         </div>
         <div class="fuentes-impresas">
           <h3>{t('Fuentes y método', 'Fonts i mètode')}</h3>
-          <p>{t('Registro parcial de brechas.es. Cada ficha corresponde a un aviso. Un incidente puede afectar a varias entidades.',
-                'Registre parcial de brechas.es. Cada fitxa correspon a un avís. Un incident pot afectar diverses entitats.')}</p>
-          <a href={lista}>{'brechas.es' + lista}</a>
-          <a href={enlace('/mis-empresas/')}>{'brechas.es' + enlace('/mis-empresas/')}</a>
+          <p>{t('Registro parcial de brechasbo.com. Cada ficha corresponde a un aviso. Un incidente puede afectar a varias entidades.',
+                'Registre parcial de brechasbo.com. Cada fitxa correspon a un avís. Un incident pot afectar diverses entitats.')}</p>
+          <a href={lista}>{'brechasbo.com' + lista}</a>
+          <a href={enlace('/mis-empresas/')}>{'brechasbo.com' + enlace('/mis-empresas/')}</a>
         </div>
       </section>
     </div>
@@ -360,8 +363,8 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
     </ol>
     <h3>{t('Cómo contamos los avisos', 'Com comptem els avisos')}</h3>
     <p>
-      {t('El informe reúne las fichas de brechas.es con fecha de aviso o publicación en 2026. Si se desconoce cuándo se envió un correo, la ficha explica la fecha utilizada.',
-        'L’informe recull les fitxes de brechas.es amb data d’avís o publicació del 2026. Si es desconeix quan es va enviar un correu, la fitxa explica la data utilitzada.')}
+      {t('El informe reúne las fichas de brechasbo.com con fecha de aviso o publicación en 2026. Si se desconoce cuándo se envió un correo, la ficha explica la fecha utilizada.',
+        'L’informe recull les fitxes de brechasbo.com amb data d’avís o publicació del 2026. Si es desconeix quan es va enviar un correu, la fitxa explica la data utilitzada.')}
     </p>
     <p>
       {t('El registro es parcial. Un incidente puede generar avisos de varias entidades. Las cifras cuentan fichas, no víctimas. ',

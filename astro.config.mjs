@@ -1,8 +1,5 @@
 import { createHash } from 'node:crypto'
-import { globSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
-import { traducirRegistro } from './scripts/traducciones.mjs'
 import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
@@ -13,7 +10,6 @@ import { detallar } from './src/data/detalle.ts'
 import { cabecera, indexar } from './src/data/indice-busqueda.ts'
 import { leerDatos } from './src/data/guias.ts'
 import { rutaMosaico } from './src/data/mosaico.ts'
-import { enCa } from './src/data/idioma.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hash = (codigo) => 'sha256-' + createHash('sha256').update(codigo).digest('base64')
@@ -81,8 +77,6 @@ function registroEstaticoPlugin() {
               empresa: b.empresa,
               nombre: e.nombre,
               sector: e.sector,
-              ibex35: e.ibex35,
-              gran_empresa: e.gran_empresa,
               publica: e.publica,
               participacion_publica: e.participacion_publica,
               fecha: b.fecha,
@@ -124,8 +118,6 @@ function registroEstaticoPlugin() {
             e: empresasRaw.map((e) => [
               e.id,
               e.nombre,
-              e.ibex35,
-              e.gran_empresa,
               e.publica,
               e.participacion_publica,
               e.sector,
@@ -156,80 +148,16 @@ function registroEstaticoPlugin() {
         }
         const original = registroDelBuild()
         cache = `const es = ${JSON.stringify(preparar(original))};
-          const cat = ${JSON.stringify(preparar(traducirRegistro(original)))};
           export const { brechas, empresas } = es;
-          export const registro = (ca) => ca ? cat : es;`
+          export const registro = () => es;`
       }
       return cache
     },
   }
 }
 
-// Extrae en compilación el resumen (~1,5 KB) que usa la portada para no empaquetar los 77 KB de informes.json en el Worker.
-function aepdPortadaPlugin() {
-  const id = 'virtual:aepd-portada'
-  const resuelto = '\0' + id
-  const archivo = resolve('src/data/informes.json')
-  return {
-    name: 'aepd-portada',
-    resolveId(origen) {
-      if (origen === id) return resuelto
-    },
-    load(origen) {
-      if (origen !== resuelto) return
-      this.addWatchFile(archivo)
-      const informes = JSON.parse(readFileSync(archivo, 'utf8'))
-      const ultimo = informes[0]
-      const unir = (serie, frecuencia) => {
-        const unicos = new Map()
-        for (const informe of informes)
-          for (const [periodo, valor] of Object.entries(informe.evolucion[serie][frecuencia]))
-            if (!unicos.has(periodo)) unicos.set(periodo, { periodo, valor })
-        return [...unicos.values()].sort((a, b) => a.periodo.localeCompare(b.periodo))
-      }
-      const notificaciones = {
-        mensual: unir('notificaciones', 'mensual'),
-        anual: unir('notificaciones', 'anual'),
-      }
-      const personasMensual = unir('personas', 'mensual')
-      const totalAnual = ({ mensual, anual }, year) =>
-        anual.find(({ periodo }) => periodo === year)?.valor ??
-        mensual
-          .filter(({ periodo }) => periodo.startsWith(year))
-          .reduce((total, { valor }) => total + valor, 0)
-      const year = ultimo.mes.slice(0, 4)
-      const previo = String(Number(year) - 1)
-      const totalActual = totalAnual(notificaciones, year)
-      const totalPrevio = totalAnual(notificaciones, previo)
-      const recibidas = ultimo.entrada.Recibidas
-      const anterior = notificaciones.mensual.at(-2)
-      const datos = {
-        mes: ultimo.mes,
-        year,
-        previo,
-        url: ultimo.url,
-        formulario: ultimo.entrada['Formulario en la sede electrónica'],
-        recibidas,
-        anterior: anterior.periodo,
-        variacion: recibidas / anterior.valor - 1,
-        totalPrevio,
-        totalActual,
-        malintencionado: ultimo.intencion.Malintencionado,
-        personasUltimo: personasMensual.at(-1).valor,
-        medios: Object.entries(ultimo.medios)
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 5)
-          .map(([nombre, valor]) => [nombre.replace('Ciberincidente: ', ''), valor]),
-        severidad: Object.entries(ultimo.severidad),
-        notificaciones,
-      }
-      return `export const portadaAepd = ${JSON.stringify(datos)};`
-    },
-  }
-}
-
 export default defineConfig({
-  site: 'https://brechas.es',
+  site: 'https://brechasbo.com',
   // No usamos astro:assets en runtime: evita empaquetar el endpoint /_image y ~43 KB muertos en el Worker.
   adapter: cloudflare({ imageService: 'custom' }),
   image: {
@@ -238,28 +166,6 @@ export default defineConfig({
   },
   session: false,
   integrations: [
-    // La misma plantilla sirve ambos idiomas, incluidos getStaticPaths y las rutas del Worker.
-    {
-      name: 'catala',
-      hooks: {
-        'astro:config:setup': ({ injectRoute }) => {
-          for (const fichero of globSync('**/*.astro', { cwd: 'src/pages' })) {
-            const archivo = fichero.replaceAll('\\', '/')
-            if (archivo === '404.astro' || archivo.split('/').some((parte) => parte.startsWith('_')))
-              continue
-            const ruta = '/' + archivo.replace(/(?:^|\/)index\.astro$/, '').replace(/\.astro$/, '')
-            injectRoute({ pattern: enCa(ruta), entrypoint: './src/pages/' + archivo })
-          }
-          for (const archivo of [
-            'rss.xml',
-            'datos/registro.json',
-            'datos/busqueda.json',
-            'datos/novedades.json',
-          ])
-            injectRoute({ pattern: '/ca/' + archivo, entrypoint: './src/pages/' + archivo + '.ts' })
-        },
-      },
-    },
     {
       name: 'estilos',
       hooks: { 'astro:build:done': (salida) => estilos(salida, hash(codigoTema), versionBuild) },
@@ -268,7 +174,7 @@ export default defineConfig({
       name: 'imagenes-del-registro',
       hooks: {
         'astro:server:setup': ({ server }) => {
-          for (const ca of [false, true]) {
+          for (const ca of [false]) {
             const base = ca ? '/ca/2026' : '/2026'
             for (const [ruta, vertical] of [
               [base + '/resumen.png', true],
@@ -311,7 +217,7 @@ export default defineConfig({
   ],
   build: { inlineStylesheets: 'never' },
   vite: {
-    plugins: [aepdPortadaPlugin(), registroEstaticoPlugin(), ultimaAltaPlugin()],
+    plugins: [registroEstaticoPlugin(), ultimaAltaPlugin()],
     build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
     define: {
       'import.meta.env.BRECHAS_BUILD': JSON.stringify(versionBuild),

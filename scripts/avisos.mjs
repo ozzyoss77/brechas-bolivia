@@ -9,6 +9,7 @@ import publicKey from '../src/clave.json' with { type: 'json' }
 
 const { values: opciones } = parseArgs({
   options: {
+    local: { type: 'boolean', default: false },
     desde: { type: 'string' },
     aviso: { type: 'string' },
     sospechosos: { type: 'boolean', default: false },
@@ -30,16 +31,18 @@ const conFiltro = existsSync(filtro)
 const { sospechas } = conFiltro ? await import(filtro.href) : { sospechas: () => [] }
 if (!conFiltro) console.warn('Sin filtro.local.mjs: no se aparta ningún aviso')
 
-const key = readFileSync(homedir() + '/.config/brechas.es/avisos.pem')
+const key = readFileSync(homedir() + '/.config/brechas-bolivia/avisos.pem')
 if (createPublicKey(key).export({ format: 'jwk' }).n !== publicKey.n)
   throw Error('La clave privada no corresponde al buzón')
-const { namespace } = config
+const namespace = opciones.local ? (config.namespace ?? 'AVISOS-brechas-bolivia') : config.namespace
 if (!namespace) throw Error('Configura el buzón en config.local.json')
 
+const almacen = ['--namespace-id', namespace]
+if (opciones.local) almacen.push('--local')
 const entries = []
 let cursor
 do {
-  const args = ['kv', 'keys', 'list', '--prefix', 'aviso-', '--namespace-id', namespace]
+  const args = ['kv', 'keys', 'list', '--prefix', opciones.aviso ?? 'aviso-', ...almacen]
   if (cursor) args.push('--cursor', cursor)
   const { stdout, stderr, status, error } = lanzarCf(args, { encoding: 'utf8' })
   if (error || status) throw error ?? Error(stderr)
@@ -66,10 +69,7 @@ await Promise.all(
   Array.from({ length: 5 }, async () => {
     for (let aviso; (aviso = pendientes.shift());) {
       // Un fallo de red no es un aviso ilegible: detiene la lectura.
-      const cifrado = await cfAsincrono([
-        ...['kv', 'keys', 'get', aviso.name, '--text'],
-        ...['--namespace-id', namespace],
-      ])
+      const cifrado = await cfAsincrono([...['kv', 'keys', 'get', aviso.name, '--text'], ...almacen])
       try {
         avisos.push({ ...aviso, texto: descifrar(cifrado) })
       } catch {

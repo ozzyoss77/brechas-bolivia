@@ -1,15 +1,11 @@
-export const riesgos = ['Muy alto', 'Alto', 'Medio', 'Bajo'] as const
+export const riesgos = ['Muy alto', 'Alto', 'Medio', 'Bajo', 'Sin determinar'] as const
 export type Riesgo = (typeof riesgos)[number]
 
 /** Columnas de la empresa que deciden sus etiquetas. */
 export interface Distintivos {
-  /** Sociedad del IBEX 35: la propia empresa o su matriz. */
-  ibex35: string | null
-  /** 1 si factura más de 1.000 millones de euros al año. */
-  gran_empresa: number
   /** Empresa pública, organismo público o null si es privada. */
   publica: 'empresa' | 'organismo' | null
-  /** Administración con menos de la mitad del capital, como «SEPI, 10 %». */
+  /** Entidad pública con participación minoritaria y su porcentaje. */
   participacion_publica: string | null
 }
 export interface Resumen extends Distintivos {
@@ -36,7 +32,7 @@ export interface Sancion {
   autoridad: string
   /** Una resolución es un procedimiento cuyo resultado no recoge la ficha. */
   tipo: 'multa' | 'infraccion' | 'apercibimiento' | 'resolucion'
-  /** Multa fijada, en euros, o null si no consta. */
+  /** Multa fijada, en bolivianos, o null si no consta. */
   importe: number | null
   /** Lo que se pagó con las reducciones, si consta. */
   pagado: number | null
@@ -85,7 +81,7 @@ export const slug = (b: Pick<Resumen, 'empresa' | 'fecha'>) => b.empresa + '-' +
 export const original = (id: string) => '/logos/' + id + '.png'
 export const miniatura = (id: string) => '/logos/' + id + '.avif'
 // Crear un formateador cuesta más que usarlo, y cada lista escribe cientos de fechas.
-const formato = (month: 'short' | 'long', locale = 'es-ES') =>
+const formato = (month: 'short' | 'long', locale = 'es-BO') =>
   new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month, year: 'numeric' })
 // PURE los deja fuera del JavaScript del buscador, que no escribe fechas.
 const largo = /* @__PURE__ */ formato('long')

@@ -35,6 +35,7 @@ const riesgosCa: Record<Riesgo, string> = {
   Alto: 'Alt',
   Medio: 'Mitjà',
   Bajo: 'Baix',
+  'Sin determinar': 'Sense determinar',
 }
 export const nivel = (riesgo: Riesgo, ca: boolean) => (ca ? riesgosCa[riesgo] : riesgo)
 

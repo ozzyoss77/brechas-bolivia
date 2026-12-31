@@ -3,7 +3,6 @@ import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
 import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
-import { autor } from '../data/autor'
 import { idioma } from '../data/idioma'
 
 const { ca, t, enlace } = idioma(Astro.url)
@@ -91,7 +90,7 @@ const puntos = ca ? [
         viewBox="0 0 72 76"
         aria-hidden="true"
         fill="none"
-        stroke="#c9201f"
+        stroke="url(#tricolor)"
         stroke-linecap="round"
         stroke-linejoin="round"
         stroke-width="3.6"
@@ -104,18 +103,8 @@ const puntos = ca ? [
       'Tenemos que hablar. Necesitamos un cambio urgente en este país.',
       'Hem de parlar. Ens cal un canvi urgent en aquest país.',
     )}</p>
-    <p>
-      {t(
-        'Otra semana, otro correo. Esta vez puede ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa. Nos escriben para decirnos que nuestros datos han podido quedar expuestos.',
-        'Una altra setmana, un altre correu. Aquest cop pot ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa. Ens escriuen per dir-nos que les nostres dades poden haver quedat exposades.',
-      )}
-    </p>
-    <p>
-      {t(
-        'Y no cualquier dato. En ocasiones es el DNI. En otras, hasta el número de la tarjeta, el código de seguridad y la fecha de caducidad.',
-        'I no pas qualsevol dada. De vegades és el DNI. D’altres, fins i tot el número de la targeta, el codi de seguretat i la data de caducitat.',
-      )}
-    </p>
+    <p>Cuando una empresa o una institución nos avisa de un incidente, necesitamos saber si debemos cambiar una contraseña, hablar con el banco o proteger nuestra identidad.</p>
+    <p>Entregamos nuestra cédula, dirección y datos bancarios para recibir servicios. Quienes los guardan también deben cuidarlos.</p>
     <p>
       {t(
         'Esto tiene que cambiar y tiene que cambiar ya. Sabemos que la seguridad informática perfecta no existe. Pero eso no es excusa. Las grandes empresas que manejan los datos de millones de ciudadanos deben asumir las consecuencias de no protegerlos adecuadamente.',
@@ -144,17 +133,7 @@ const puntos = ca ? [
       )}
     </p>
     <div class="firma">
-      <p>
-        {t(
-          'Soy Miguel Ángel Durán, midudev, programador y divulgador. He creado brechas.es porque estoy cansado de recibir estos correos. Lo pago todo yo y el código es abierto: cualquiera puede revisarlo o corregirlo.',
-          'Soc en Miguel Ángel Durán, midudev, programador i divulgador. He creat brechas.es perquè estic tip de rebre aquests correus. Ho pago tot jo i el codi és obert. Tothom el pot revisar o corregir.',
-        )}
-      </p>
-      <p class="enlaces">
-        <Externo href={autor.linkedin}>LinkedIn</Externo>
-        <Externo href={autor.github}>GitHub</Externo>
-        <a href={enlace('/criterios/#responsable')}>{t('Cómo se financia', 'Com es finança')}</a>
-      </p>
+      <p>Adaptación del <Externo href="https://brechas.es/manifiesto/">manifiesto ciudadano de midudev</Externo> para Bolivia.</p>
     </div>
     <a class="history" href={enlace('/#registro')}>
       {t('Consultar el registro de brechas', 'Consulta el registre de bretxes')} <Icon name="arrow" />

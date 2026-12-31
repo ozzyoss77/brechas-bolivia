@@ -57,8 +57,6 @@ type FilaEntidad = [
   id: string,
   nombre: string,
   sector: string,
-  ibex35: string | null,
-  gran_empresa: number,
   publica: 'empresa' | 'organismo' | null,
   participacion_publica: string | null,
   participacionCa: string | null,
@@ -99,7 +97,7 @@ interface Comprobacion {
 
 const intervaloSuave = 5 * 60_000
 const intervaloDuro = 15 * 60_000
-const formato = '4'
+const formato = '5'
 const alfabeticoEs = new Intl.Collator('es').compare
 const alfabeticoCa = new Intl.Collator('ca').compare
 const ultimaMigracion =
@@ -110,7 +108,7 @@ const sqlBrechas = `SELECT b.rowid, b.empresa, b.fecha, b.riesgo, b.resumen, b.t
    LEFT JOIN traducciones r ON r.original = b.resumen
    LEFT JOIN traducciones t ON t.original = b.titulo
    LEFT JOIN traducciones d ON d.original = b.datos`
-const sqlEmpresas = `SELECT e.id, e.nombre, e.sector, e.ibex35, e.gran_empresa, e.publica, e.participacion_publica,
+const sqlEmpresas = `SELECT e.id, e.nombre, e.sector, e.publica, e.participacion_publica,
     p.ca participacionCa
    FROM empresas e LEFT JOIN traducciones p ON p.original = e.participacion_publica`
 const sqlFuentes = 'SELECT empresa, fecha, orden, titulo, url FROM fuentes'
@@ -254,8 +252,6 @@ async function cargarDesdeDB() {
       e.id,
       e.nombre,
       e.sector,
-      e.ibex35,
-      e.gran_empresa,
       e.publica,
       e.participacion_publica,
       e.participacionCa ?? e.participacion_publica,
@@ -296,8 +292,6 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
     id,
     nombre,
     sector,
-    ibex35,
-    gran_empresa,
     publica,
     participacion,
     participacionCa,
@@ -306,8 +300,6 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       id,
       nombre,
       sector,
-      ibex35,
-      gran_empresa,
       publica,
       participacion_publica: ca ? participacionCa : participacion,
     })
@@ -337,8 +329,6 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
     const entrada: Entrada = {
       empresa,
       nombre: entidad.nombre,
-      ibex35: entidad.ibex35,
-      gran_empresa: entidad.gran_empresa,
       publica: entidad.publica,
       participacion_publica: entidad.participacion_publica,
       fecha,
@@ -415,12 +405,10 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
         cacheEmpresas = []
         // porEmpresa sigue el orden de las brechas: primero, la entidad con el aviso más reciente.
         for (const [id, casos] of porEmpresa) {
-          const { nombre, ibex35, gran_empresa, publica, participacion_publica } = entidades.get(id)!
+          const { nombre, publica, participacion_publica } = entidades.get(id)!
           cacheEmpresas.push({
             id,
             nombre,
-            ibex35,
-            gran_empresa,
             publica,
             participacion_publica,
             brechas: casos.length,
@@ -458,7 +446,7 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
 async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
   const enCache = await recuperar<CopiaIndice>('i:' + actual)
   if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaIndice>('i4:' + actual)
+  const enKv = await recuperarKV<CopiaIndice>('i' + formato + ':' + actual)
   if (enKv) {
     guardar('i:' + actual, enKv)
     return enKv

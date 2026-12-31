@@ -3,11 +3,11 @@ import { bindings, defineConfig, exports } from 'cf/config'
 export default defineConfig({
   accountId: config.accountId,
   worker: {
-    name: 'brechas-es',
+    name: 'brechas-bolivia',
     entrypoint: './src/worker.ts',
     compatibilityDate: '2026-12-10',
-    domains: config.zona ? ['brechas.es'] : [],
-    workersDev: config.workersDevTemporal === true,
+    domains: config.zona ? ['brechasbo.com'] : [],
+    workersDev: false,
     previewUrls: false,
     observability: {
       // Las búsquedas van en ?q= y no deben quedar en los logs.

@@ -7,7 +7,7 @@
   display: block;
   margin: auto;
 }
-/* La huella se dibuja una vez al llegar a la portada: primero el rojo exterior, luego el amarillo. */
+/* La huella se dibuja una vez al llegar a la portada: del anillo exterior al centro. */
 .intro .huella path:nth-child(2) {
   animation-delay: 0.07s;
 }
@@ -41,7 +41,7 @@
   }
 }
 .intro h1 {
-  font-size: clamp(72px, 8vw, 100px);
+  font-size: clamp(60px, 7vw, 90px);
   font-weight: 450;
   line-height: 1.1;
   letter-spacing: -0.056em;
@@ -95,7 +95,7 @@
     height: 53px;
   }
   .intro h1 {
-    font-size: clamp(55px, 16vw, 76px);
+    font-size: clamp(38px, 12.5vw, 68px);
     margin: 7px 0 0;
   }
   .intro h1 span {

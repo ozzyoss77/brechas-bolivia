@@ -3,11 +3,9 @@ import Layout from '../components/Layout.astro'
 import '../styles/articulo.css'
 import '../styles/criterios.css'
 import Externo from '../components/Externo.astro'
-import Icon from '../components/Icon.astro'
-import { autor } from '../data/autor'
 import { idioma } from '../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { t, enlace } = idioma(Astro.url)
 const indice = [
   {
     titulo: t('Criterios', 'Criteris'),
@@ -57,34 +55,14 @@ const indice = [
       ))}
     </nav>
     <h2 id="responsable">{t('Quién está detrás', 'Qui hi ha al darrere')}</h2>
-    <div class="titular">
-      <img src="/midudev.webp" width="132" height="132" alt={'Foto de ' + autor.nombre} decoding="async" />
-      <div>
-        <p>
-          {t(
-            'brechas.es es una iniciativa ciudadana independiente creada por',
-            'brechas.es és una iniciativa ciutadana independent creada per',
-          )} <strong>{autor.nombre}</strong>{t(
-            ', midudev, programador y divulgador. Sus perfiles están en',
-            ', midudev, programador i divulgador. En trobaràs els perfils a',
-          )}
-          {' '}<Externo href={autor.linkedin}>LinkedIn</Externo> {t('y', 'i')} <Externo href={autor.github}>GitHub</Externo>.
-        </p>
-        <p>
-          <strong>{t(
-            'Todos los gastos salen de su bolsillo.',
-            'Totes les despeses surten de la seva butxaca.',
-          )}</strong> {t(
-            'Ninguna entidad ha patrocinado la web ni ha colaborado en la elaboración de sus listas.',
-            'Cap entitat ha patrocinat el web ni ha col·laborat en l’elaboració de les llistes.',
-          )}
-        </p>
-      </div>
-    </div>
+    <p>Brechas Bolivia es una adaptación independiente del proyecto
+      <Externo href="https://brechas.es/">brechas.es</Externo> de midudev.
+      El <Externo href="https://github.com/ozzyoss77/brechas-bolivia">código de esta edición</Externo> es público.
+      Puedes <a href="/avisar/">enviar una corrección</a>.</p>
     <h2 id="registro">{t('Qué recoge el registro', 'Què recull el registre')}</h2>
     <p>
       {t(
-        'Recogemos una selección de incidentes que afectan a personas en España.',
+        'Recogemos una selección de incidentes que afectan a personas en Bolivia.',
         'Recollim una selecció d’incidents que afecten persones a Espanya.',
       )} <strong>{t('El registro es parcial', 'El registre és parcial')}</strong> {t(
         'y se actualiza manualmente. Que una empresa no aparezca aquí no significa que nunca haya sufrido una brecha.',
@@ -106,19 +84,11 @@ const indice = [
         'amb comunicats, resolucions i publicacions periodístiques. La llista resumeix les dades afectades o potencialment exposades. Consulta cada fitxa per conèixer-ne els matisos. Només esmentem sancions quan hi ha una font que les documenta.',
       )}
     </p>
-    <p>
-      {t(
-        'Algunas entidades avisan por correo a sus clientes y no lo publican en su web. Si nos llega el texto de ese aviso o un resumen de lo que cuenta, también lo recogemos. Cuando solo tenemos un resumen o una parte, la ficha lo dice. En las fuentes lo verás como «Correo enviado a clientes», sin enlace, porque',
-        'Algunes entitats avisen els clients per correu i no ho publiquen al web. Si ens arriba el text de l’avís o un resum del que explica, també el recollim. Quan només en tenim un resum o una part, la fitxa ho diu. A les fonts el veuràs com a «Correu enviat als clients», sense enllaç, perquè',
-      )} <strong>{t(
-        'no publicamos el mensaje ni quién nos lo contó',
-        'no publiquem el missatge ni qui ens ho va explicar',
-      )}</strong>.
-    </p>
+    <p>Los avisos recibidos sirven para investigar. Publicamos una ficha solo cuando podemos enlazar fuentes públicas. No publicamos mensajes privados, muestras ni datos de víctimas o informantes.</p>
     <h2 id="datos">{t('Qué datos se expusieron', 'Quines dades es van exposar')}</h2>
     <p>
       {t('Cada ficha enlaza a las', 'Cada fitxa enllaça a les')} <a href={enlace('/guias/')}>{t('guías', 'guies')}</a> {t(
-        'de los datos que pudieron quedar expuestos: salud, documento de identidad, tarjeta, IBAN, contraseña y contacto. Nos basamos en lo que dice el aviso o la autoridad.',
+        'de los datos que pudieron quedar expuestos: salud, documento de identidad, tarjeta, cuenta bancaria, contraseña y contacto. Nos basamos en lo que dice el aviso o la autoridad.',
         'de les dades que poden haver quedat exposades, com ara les de salut, el document d’identitat, la targeta, l’IBAN, la contrasenya i les dades de contacte. Ens basem en el que diu l’avís o l’autoritat.',
       )} <strong>{t(
         'Si la entidad no lo ha aclarado, no lo suponemos.',
@@ -141,7 +111,7 @@ const indice = [
     <h2 id="plazos">{t('Cómo contamos los días hasta el aviso', 'Com comptem els dies fins a l’avís')}</h2>
     <p>
       {t(
-        'Restamos la fecha del aviso a los afectados, o la primera publicación si no la conocemos, de la del incidente y de la del día en que la entidad lo detectó.',
+        'Contamos los días desde el incidente o desde su detección hasta el aviso a los afectados. Si se desconoce el día del aviso, usamos la primera publicación documentada.',
         'Calculem quants dies passen des de l’incident i des del dia que l’entitat el va detectar fins a la data de l’avís a les persones afectades o, si no la coneixem, fins a la primera publicació.',
       )} <strong>{t('Solo usamos días exactos', 'Només fem servir dates exactes')}</strong> {t(
         'que figuran en una fuente. Si el ataque duró varios días, contamos desde el primero. Más días no significan que la entidad haya incumplido la ley. Los resultados están en',
@@ -159,55 +129,10 @@ const indice = [
       )}
       {' '}<a href={enlace('/proveedores/')}>{t('Proveedores', 'Proveïdors')}</a>.
     </p>
-    <h2 id="sanciones">{t('Cómo contamos las sanciones', 'Com comptem les sancions')}</h2>
-    <p>
-      {t('Mostramos', 'Mostrem')} <strong>{t('el importe que fijó la autoridad', 'l’import que va fixar l’autoritat')}</strong> {t(
-        'y, si lo conocemos, lo que se pagó tras las reducciones. La suma usa el primero y solo incluye a las autoridades españolas. Los recursos pueden cambiar el resultado después. Si encuentras una sentencia que lo haga,',
-        'i, si el coneixem, el que es va pagar després de les reduccions. Per a la suma fem servir el primer i només hi incloem les autoritats espanyoles. Els recursos poden canviar el resultat més endavant. Si trobes una sentència que el canviï,',
-      )} <a href={enlace('/avisar/')}>{t('avísanos', 'avisa’ns')}</a>{t('. Las resoluciones están enlazadas en', '. Trobaràs els enllaços a les resolucions a')} <a href={enlace('/sanciones/')}>{t('Sanciones', 'Sancions')}</a>.
-    </p>
-    <h2 id="certificados">{t('Qué dicen los certificados de seguridad', 'Què diuen els certificats de seguretat')}</h2>
-    <p>
-      {t(
-        'Algunas fichas indican si la entidad, una filial o el proveedor atacado tenía un certificado del Esquema Nacional de Seguridad (ENS) o de la norma ISO 27001.',
-        'Algunes fitxes indiquen si l’entitat, una filial o el proveïdor atacat tenia un certificat de l’Esquema Nacional de Seguretat (ENS) o de la norma ISO 27001.',
-      )} <strong>{t(
-        'Solo lo ponemos si una fuente da una fecha anterior al incidente',
-        'Només l’hi indiquem si una font dona una data anterior a l’incident',
-      )}</strong>{t(': el', '. Les fonts poden ser el')}
-      {' '}<Externo href="https://ens.ccn.cni.es/registro-de-certificados-ens/">{t('registro oficial del ENS', 'registre oficial de l’ENS')}</Externo>{t(
-        ', el propio certificado o una resolución. Si no se sabe cuándo ocurrió, usamos el día en que se conoció. Si solo lo alega la empresa, sin fechas, no lo recogemos.',
-        ', el mateix certificat o una resolució. Si no se sap quan va passar, fem servir el dia que es va conèixer. Si només ho afirma l’empresa, sense dates, no ho recollim.',
-      )}
-    </p>
-    <p>
-      <strong>{t(
-        'Un certificado cubre unos sistemas concretos, no a toda la entidad.',
-        'L’abast d’un certificat es limita a uns sistemes concrets de l’entitat.',
-      )}</strong> {t(
-        'Lo indicamos aunque no conste que abarcara lo atacado, y contamos qué incluye. «No lo menciona» quiere decir que el certificado no cita lo atacado, no que se haya probado que quedara fuera. El alcance puede haber cambiado al renovarlo. La categoría del ENS (básica, media o alta) depende del daño que causaría un incidente.',
-        'L’indiquem encara que no consti que incloïa el sistema atacat i expliquem què cobreix. «No ho esmenta» vol dir que el certificat no cita el sistema atacat. No s’ha demostrat que en quedés fora. L’abast pot haver canviat amb la renovació. La categoria de l’ENS (bàsica, mitjana o alta) depèn del dany que causaria un incident.',
-      )}
-    </p>
-    <p>
-      {t(
-        'Tenerlo no impide una brecha ni prueba que se protegieran bien los datos. La AEPD lo recordó al',
-        'Tenir-ne un no impedeix una bretxa ni demostra que les dades es protegissin bé. L’AEPD ho va recordar en',
-      )}
-      {' '}<Externo href="https://www.aepd.es/documento/ps-00194-2025.pdf">{t('multar a Vodafone', 'multar Vodafone')}</Externo> {t(
-        'por el ataque a un proveedor con certificados: «la mera posesión de dichas certificaciones no implica el adecuado cumplimiento de la normativa de protección de datos».',
-        'per l’atac a un proveïdor amb certificats. Segons l’Agència, el simple fet de tenir aquestes certificacions no implica que es compleixi adequadament la normativa de protecció de dades.',
-      )}
-    </p>
-    <p>
-      <strong>{t(
-        'Si una ficha no menciona ninguno, no significa que la entidad no lo tuviera.',
-        'Que una fitxa no n’esmenti cap no vol dir que l’entitat no en tingués.',
-      )}</strong> {t(
-        'El registro del ENS no guarda los certificados antiguos y no hemos encontrado uno equivalente para la ISO 27001.',
-        'El registre de l’ENS no conserva els certificats antics i no n’hem trobat cap d’equivalent per a la ISO 27001.',
-      )}
-    </p>
+    <h2 id="sanciones">Cómo contamos las sanciones</h2>
+    <p>Incluimos en <a href="/sanciones/">Sanciones</a> las resoluciones documentadas, con el importe en bolivianos cuando se conoce. Una fiscalización abierta por sí sola no es una multa.</p>
+    <h2 id="certificados">Qué dicen los certificados de seguridad</h2>
+    <p>Si una fuente permite comprobar que una certificación estaba vigente al producirse el incidente, indicamos la entidad y el alcance que constan en el documento. Un certificado puede cubrir solo parte de los sistemas.</p>
     <h2 id="riesgo">{t('Cómo estimamos el riesgo', 'Com estimem el risc')}</h2>
     <p>
       {t('Es una', 'És una')} <strong>{t('orientación editorial', 'orientació editorial')}</strong> {t(
@@ -228,99 +153,12 @@ const indice = [
           'Documents d’identitat, dades bancàries, factures o claus que poden facilitar una suplantació o l’accés a un servei.',
         )}
       </li>
-      <li class="level2">
-        <strong>{t('Medio.', 'Mitjà.')}</strong> {t(
-          'Datos de contacto o perfil que pueden facilitar engaños personalizados. También lo usamos de forma provisional si se desconoce el detalle y la fuente excluye credenciales y operaciones.',
-          'Dades de contacte o de perfil que poden facilitar enganys personalitzats. També el fem servir provisionalment si se’n desconeixen els detalls i la font exclou credencials i operacions.',
-        )}
-      </li>
-      <li class="level3">
-        <strong>{t('Bajo.', 'Baix.')}</strong> {t(
-          'Solo la dirección de correo electrónico, sin nombre ni ningún otro dato.',
-          'Només l’adreça de correu electrònic, sense el nom ni cap altra dada.',
-        )}
-      </li>
+      <li class="level2"><strong>Medio.</strong> Datos de contacto o perfil que facilitan engaños personalizados.</li>
+      <li class="level3"><strong>Bajo.</strong> Información de riesgo limitado para las personas, como material de capacitación.</li>
+      <li class="level4"><strong>Sin determinar.</strong> Las fuentes todavía no precisan el alcance de la exposición.</li>
     </ul>
-    <p>
-      {t(
-        'En la portada destacamos hasta cuatro brechas de riesgo muy alto o alto de los últimos 30 días. Si varias tienen el mismo nivel, van primero las más recientes.',
-        'A la portada destaquem fins a quatre bretxes de risc molt alt o alt dels darrers 30 dies. Si n’hi ha diverses del mateix nivell, les més recents van primer.',
-      )}
-    </p>
-    <h2 id="etiquetas">{t('Qué significan las etiquetas', 'Què signifiquen les etiquetes')}</h2>
-    <p>
-      {t(
-        'Indican si el registro habla de una gran empresa o del sector público, o si el caso sigue sin aclararse.',
-        'Indiquen si el registre parla d’una gran empresa o del sector públic o si el cas encara no s’ha aclarit.',
-      )} <strong>{t(
-        'No cambian el riesgo estimado ni el orden de las listas.',
-        'No canvien el risc estimat ni l’ordre de les llistes.',
-      )}</strong> {t(
-        'En las listas mostramos solo el icono y en cada ficha, el texto.',
-        'A les llistes mostrem només la icona i a cada fitxa, el text.',
-      )}
-    </p>
-    <ul class="leyenda">
-      <li>
-        <Icon name="pendiente" />
-        <strong>{t('Alcance por confirmar.', 'Abast per confirmar.')}</strong> {t(
-          'La entidad ha confirmado el ataque o lo ha publicado la prensa, pero aún no se ha aclarado si hubo datos personales afectados o cuáles. Si falta la confirmación oficial, la ficha lo indica. El riesgo es provisional. Volvemos a revisar estos casos y quitamos la etiqueta cuando se aclaran. No la usamos si solo falta la cifra de personas afectadas.',
-          'L’entitat ha confirmat l’atac o la premsa l’ha publicat, però encara no s’ha aclarit si va afectar dades personals o quines. Si falta la confirmació oficial, la fitxa ho indica. El risc és provisional. Tornem a revisar aquests casos i en traiem l’etiqueta quan s’aclareixen. No la fem servir si només falta la xifra de persones afectades.',
-        )}
-      </li>
-      <li>
-        <Icon name="ibex" />
-        <strong>IBEX 35.</strong> {t(
-          'La empresa forma parte del índice de la bolsa española. Si delante aparece otro nombre, como «IAG · IBEX 35», quien cotiza es la matriz. Usamos la composición de diciembre de 2026, no la de la fecha de cada brecha.',
-          'L’empresa forma part de l’índex de la borsa espanyola. Si al davant hi apareix un altre nom, com ara «IAG · IBEX 35», qui cotitza és la matriu. Fem servir la composició del desembre del 2026, independentment de la data de cada bretxa.',
-        )}
-      </li>
-      <li>
-        <Icon name="factura" />
-        <strong>Factura +1.000 M€.</strong> {t(
-          'La empresa ingresa más de 1.000 millones de euros al año. En los bancos contamos los ingresos totales y en las aseguradoras, las primas. En las multinacionales vale la cifra mundial.',
-          'L’empresa ingressa més de 1.000 milions d’euros l’any. En el cas dels bancs comptem els ingressos totals i en el de les asseguradores, les primes. Per a les multinacionals fem servir la xifra mundial.',
-        )}
-      </li>
-      <li>
-        <Icon name="publica" />
-        <strong>{t('Organismo público.', 'Organisme públic.')}</strong> {t(
-          'Administraciones y centros que dependen de ellas, como ministerios, ayuntamientos, hospitales, universidades e institutos públicos.',
-          'Administracions i centres que en depenen, com ara ministeris, ajuntaments, hospitals, universitats i instituts públics.',
-        )}
-      </li>
-      <li>
-        <Icon name="publica" />
-        <strong>Empresa pública.</strong> {t(
-          'Sociedades con más de la mitad del capital en manos públicas, como Renfe o RTVE.',
-          'Societats amb més de la meitat del capital en mans públiques, com Renfe o RTVE.',
-        )}
-      </li>
-      <li>
-        <Icon name="participada" />
-        <strong>{t('Participación pública.', 'Participació pública.')}</strong> {t(
-          'Una administración española tiene menos de la mitad del capital de la empresa o de la matriz que la controla, como la SEPI en Telefónica. La ficha indica cuál es y su porcentaje si lo conocemos. Cambia con las compras y ventas de acciones.',
-          'Una administració espanyola té menys de la meitat del capital de l’empresa o de la matriu que la controla, com la SEPI a Telefónica. La fitxa indica quina és i el percentatge que té, si el coneixem. Canvia amb les compres i vendes d’accions.',
-        )}
-      </li>
-    </ul>
-    <p>
-      {t(
-        'Las cifras proceden de los resultados publicados por las empresas y de rankings como los de',
-        'Les xifres provenen dels resultats publicats per les empreses i de rànquings com els de',
-      )}
-      {' '}<Externo href="https://ranking-empresas.eleconomista.es/">elEconomista</Externo> {t('y', 'i')}
-      {' '}<Externo href="https://www.duns100000.com/distribucion_empresas_ibericas/top100Espana">Duns 100.000</Externo>{t(
-        '. Si no hemos encontrado un dato fiable, no ponemos la etiqueta.',
-        '. Si no hem trobat cap dada fiable, no hi posem l’etiqueta.',
-      )}
-    </p>
-    <p>
-      {t(
-        'No tratamos como sector público a los colegios profesionales, las mutuas de accidentes de trabajo, los partidos, los sindicatos ni las federaciones deportivas.',
-        'No considerem part del sector públic els col·legis professionals, les mútues d’accidents de treball, els partits, els sindicats ni les federacions esportives.',
-      )}
-    </p>
+    <h2 id="etiquetas">Qué significan las etiquetas</h2>
+    <p>Las instituciones son organismos públicos. Las empresas, incluidas las públicas, tienen su propia lista. «Alcance por confirmar» indica que la ficha sigue abierta a revisión. La fecha que figura en la lista corresponde al aviso o a su publicación.</p>
     <h2 id="mis-empresas">{t('Privacidad de «Mis empresas»', 'Privacitat de «Les meves empreses»')}</h2>
     <p>
       {t('La lista de', 'La llista de')} <a href={enlace('/mis-empresas/')}>{t('Mis empresas', 'Les meves empreses')}</a> {t(
@@ -355,120 +193,13 @@ const indice = [
         'El correu per fer una consulta a una empresa s’obre al teu programa de correu. No passa per nosaltres.',
       )}
     </p>
-    <h2 id="privacidad">{t('Privacidad de los avisos', 'Privacitat dels avisos')}</h2>
-    <p>
-      {t(
-        'En las listas, el buscador filtra el registro en tu navegador. Si buscas desde la portada o abres un enlace con una búsqueda, la consulta llega al servidor. Evita introducir datos personales.',
-        'A les llistes, el cercador filtra el registre al navegador. Si cerques des de la portada o obres un enllaç amb una cerca, la consulta arriba al servidor. Evita introduir-hi dades personals.',
-      )} <strong>{t(
-        'Las búsquedas no se guardan en la caché compartida.',
-        'Les cerques no es desen a la memòria cau compartida.',
-      )}</strong> {t(
-        'Esta web no usa analítica de terceros.',
-        'Aquest web no fa servir eines d’analítica de tercers.',
-      )}
-    </p>
-    <p>
-      Si <a href={enlace('/conectar/')}>{t('conectas tu IA', 'connectes la teva IA')}</a>{t(
-        ', nos llegan las búsquedas que hace por ti y',
-        ', ens arriben les cerques que fa per tu i',
-      )} <strong>{t('no las guardamos', 'no les desem')}</strong>{t(
-        '. Para evitar que se copie el registro entero, contamos cuántas hace cada IP. La cuenta se borra un día después de la última búsqueda. La conversación la procesa la empresa de tu asistente, según sus condiciones.',
-        '. Per evitar que es copiï tot el registre, comptem quantes cerques fa cada IP. El recompte s’esborra un dia després de la darrera cerca. L’empresa de l’assistent processa la conversa segons les seves condicions.',
-      )}
-    </p>
-    <h3 id="cookies">{t('Cookies', 'Galetes')}</h3>
-    <p>
-      <strong>{t(
-        'No usamos cookies propias, de publicidad ni de analítica.',
-        'No fem servir galetes pròpies, de publicitat ni d’analítica.',
-      )}</strong> {t('Solo hay una excepción: al abrir el', 'Només hi ha una excepció. Quan obres el')}
-      {' '}<a href={enlace('/avisar/')}>{t('formulario de avisos', 'formulari d’avisos')}</a>{t(', Cloudflare guarda la cookie', ', Cloudflare desa la galeta')} <code>cf_clearance</code>{t(
-        ', que distingue a las personas de los bots y evita mensajes automáticos. Si detecta un abuso, Cloudflare también puede usarla en otras páginas.',
-        ', que distingeix les persones dels bots i evita els missatges automàtics. Si detecta un abús, Cloudflare també la pot fer servir en altres pàgines.',
-      )}
-    </p>
-    <p>
-      {t(
-        'Al enviar un aviso se carga además Turnstile, de Cloudflare, que comprueba que no eres un programa. Para ello analiza tu conexión y tu navegador, pero',
-        'Quan envies un avís, també es carrega Turnstile, de Cloudflare, que comprova que no ets un programa. Per fer-ho, analitza la connexió i el navegador, però',
-      )} <strong>{t('no recibe el texto del aviso', 'no rep el text de l’avís')}</strong>{t(
-        '. Si lo bloqueas o tu navegador no lo admite, puedes escribirnos por correo.',
-        '. Si el bloqueges o el navegador no l’admet, ens pots escriure per correu.',
-      )}
-    </p>
-    <p>
-      <strong>{t(
-        'El formulario cifra el texto en tu navegador.',
-        'El formulari xifra el text al navegador.',
-      )}</strong> {t(
-        'El buzón guarda el mensaje cifrado durante un máximo de 30 días. La clave para leerlo se conserva fuera del servidor. La aplicación no guarda tu IP junto al aviso. Cloudflare procesa la conexión para servir la web y limitar abusos.',
-        'La bústia desa el missatge xifrat durant un màxim de 30 dies. La clau per llegir-lo es conserva fora del servidor. L’aplicació no desa la teva IP amb l’avís. Cloudflare processa la connexió per servir el web i limitar els abusos.',
-      )}
-    </p>
-    <p>
-      <strong>{t(
-        'El correo electrónico puede revelar tu identidad a los proveedores.',
-        'El correu electrònic pot revelar la teva identitat als proveïdors.',
-      )}</strong> {t(
-        'El texto y los detalles del incidente también podrían identificarte. Evita compartir información personal, archivos o muestras de datos filtrados.',
-        'El text i els detalls de l’incident també et podrien identificar. Evita compartir informació personal, fitxers o mostres de dades filtrades.',
-      )}
-    </p>
-    <p>
-      {t(
-        'Usamos los avisos para investigar posibles brechas y corregir fichas.',
-        'Fem servir els avisos per investigar possibles bretxes i corregir fitxes.',
-      )} <strong>{t(
-        'Ningún mensaje se publica automáticamente.',
-        'Cap missatge es publica automàticament.',
-      )}</strong> {t('Puedes', 'Pots')} <a href={enlace('/avisar/')}>{t('enviarnos una corrección', 'enviar-nos una correcció')}</a> {t(
-        'indicando la ficha y la fuente: un enlace o el texto del aviso que recibiste, sin tus datos.',
-        'indicant la fitxa i la font, que pot ser un enllaç o el text de l’avís que vas rebre, sense les teves dades.',
-      )}
-    </p>
-    <h2 id="correo">{t('Si nos escribes por correo', 'Si ens escrius per correu')}</h2>
-    <p>
-      {t('Al escribir a', 'Quan escrius a')} <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> {t(
-        'recibimos tu dirección y los datos que incluyas en el mensaje.',
-        'rebem la teva adreça i les dades que incloguis al missatge.',
-      )} <strong>{t('El responsable del tratamiento es', 'El responsable del tractament és')} {autor.nombre}.</strong> {t(
-        'Los usamos solo para comprobar el aviso y contestarte, por nuestro interés legítimo en verificar lo que publicamos.',
-        'Només les fem servir per comprovar l’avís i respondre’t, pel nostre interès legítim a verificar el que publiquem.',
-      )}
-    </p>
-    <p>
-      <strong>{t('La primera revisión está automatizada', 'La primera revisió està automatitzada')}</strong>{t(
-        ': un sistema lee cada mensaje, mira si el caso ya está en el registro y propone una respuesta. Solo contesta por su cuenta a los mensajes sencillos, y en ese caso lo indicamos. El resto los revisa una persona. El sistema no publica ni modifica fichas. Si prefieres que te conteste una persona, dilo en el mensaje.',
-        '. Un sistema llegeix cada missatge, mira si el cas ja és al registre i proposa una resposta. Només respon pel seu compte als missatges senzills i, en aquest cas, ho indiquem. La resta els revisa una persona. El sistema no publica ni modifica fitxes. Si prefereixes que et respongui una persona, digues-ho al missatge.',
-      )}
-    </p>
-    <p>
-      {t(
-        'Cloudflare recibe y envía los correos y guarda tu dirección durante 30 días como máximo desde el último mensaje. El texto se guarda en un repositorio privado de GitHub, sin los archivos adjuntos, y Anthropic lo procesa para la revisión automatizada.',
-        'Cloudflare rep i envia els correus i desa la teva adreça durant un màxim de 30 dies des del darrer missatge. El text es desa en un repositori privat de GitHub, sense els fitxers adjunts, i Anthropic el processa per fer la revisió automatitzada.',
-      )} <strong>{t(
-        'Ni GitHub ni Anthropic reciben tu dirección',
-        'Ni GitHub ni Anthropic reben la teva adreça',
-      )}</strong>{t(', salvo que la escribas en el mensaje.', ', tret que l’escriguis al missatge.')} <strong>{t(
-        'Borramos la conversación 7 días después de cerrar el caso.',
-        'Esborrem la conversa 7 dies després de tancar el cas.',
-      )}</strong>
-    </p>
-    <p>
-      {t(
-        'Cloudflare, GitHub y Anthropic tienen su sede en Estados Unidos y pueden tratar allí los datos.',
-        'Cloudflare, GitHub i Anthropic tenen la seu als Estats Units i hi poden tractar les dades.',
-      )}
-    </p>
-    <p>
-      <strong>{t(
-        'Puedes pedir el acceso, la rectificación o la supresión de tus datos',
-        'Pots demanar l’accés, la rectificació o la supressió de les teves dades',
-      )}</strong>{t(
-        ', limitar su uso u oponerte a él escribiendo a la misma dirección. También puedes reclamar ante la',
-        ', limitar-ne l’ús o oposar-t’hi escrivint a la mateixa adreça. També pots presentar una reclamació davant l’',
-      )}{!ca && ' '}<Externo href="https://www.aepd.es/">AEPD</Externo>.
-    </p>
+    <h2 id="privacidad">Privacidad de los avisos y búsquedas</h2>
+    <p>El <a href="/avisar/">formulario de avisos</a> cifra el texto en tu navegador antes de enviarlo. El buzón lo conserva cifrado durante 30 días. El equipo editorial puede leerlo con su clave privada. Evita incluir datos personales, archivos, contraseñas o información de víctimas.</p>
+    <p>Cloudflare procesa las conexiones y limita los envíos por dirección IP. El cifrado del mensaje no garantiza el anonimato. Las búsquedas pueden aparecer en el historial del navegador. El Worker omite los parámetros de consulta en sus registros.</p>
+    <p>Al <a href="/conectar/">conectar un asistente</a>, sus consultas llegan al servidor del registro. Evita compartir información personal con el asistente.</p>
+    <h3 id="cookies">Cookies</h3>
+    <p>El sitio guarda tus preferencias en este dispositivo. El formulario usa Turnstile de Cloudflare para comprobar los envíos y puede emplear cookies de seguridad.</p>
+    <h2 id="correo">Si nos escribes por correo</h2>
+    <p>Cuando esté habilitado, el correo de contacto se mostrará en el formulario. Revela tu dirección al destinatario. Evita enviar información sensible por ese canal.</p>
   </article>
 </Layout>

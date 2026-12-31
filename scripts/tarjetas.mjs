@@ -1,3 +1,4 @@
+import { medios } from '../src/data/medios.ts'
 import { createHash } from 'node:crypto'
 import { availableParallelism } from 'node:os'
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -10,7 +11,6 @@ import { pintarFicha } from './tarjeta-ficha.mjs'
 import { columnas, rutaMosaico } from '../src/data/mosaico.ts'
 import { guiasCa } from '../src/data/guias-ca.ts'
 import { elegirIdioma, enCa, nivel as riesgoLocal, sectorLocal } from '../src/data/idioma.ts'
-import { traducirRegistro } from './traducciones.mjs'
 import {
   articleData,
   avisoDel,
@@ -193,7 +193,7 @@ export async function tarjetas({ dir, registro }) {
       ctx.fillStyle = '#fcfbf8'
       ctx.fillRect(0, 0, 1200, 630)
       ctx.drawImage(huella, 68, 54, 51, 54)
-      texto('brechas.es', 132, 98, '50px RegistroSerif')
+      texto('brechasbo.com', 132, 98, '50px RegistroSerif')
       ctx.textAlign = 'right'
       texto(categoria.toUpperCase(), 1130, 92, '24px RegistroSans', rojo)
       ctx.textAlign = 'left'
@@ -237,7 +237,7 @@ export async function tarjetas({ dir, registro }) {
       categoria: t('Registro público', 'Registre públic'),
       titulo,
       pie: total,
-      detalle: t('España', 'Espanya'),
+      detalle: t('Bolivia', 'Espanya'),
     })
 
     // Las listas de empresas e instituciones de un filtro. Las vacías no tienen tarjeta.
@@ -263,9 +263,7 @@ export async function tarjetas({ dir, registro }) {
     const sectores = new Map(empresas.map((e) => [e.id, e.sector]))
 
     const tareas = [
-      ...(ca
-        ? [resumen('/', 'Bretxes de seguretat i exposició de dades personals', contar(brechas))]
-        : []),
+      resumen('/registro/', 'Brechas de seguridad en Bolivia', contar(brechas)),
       ...brechas.map((b) => ({
         path: '/brecha/' + slug(b) + '/',
         categoria: t('Riesgo estimado', 'Risc estimat'),
@@ -348,8 +346,8 @@ export async function tarjetas({ dir, registro }) {
       ]),
       resumen(
         '/estadisticas/',
-        t('Estadísticas de brechas de datos en España', 'Estadístiques de bretxes de dades a Espanya'),
-        t('Informes de la AEPD', 'Informes de l’AEPD'),
+        t('Estadísticas de brechas de datos en Bolivia', 'Estadístiques de bretxes de dades a Espanya'),
+        t('Registro público de Bolivia', 'Informes de l’AEPD'),
       ),
       resumen(
         '/cve/',
@@ -424,10 +422,7 @@ export async function tarjetas({ dir, registro }) {
     return ca ? tareas.map((tarjeta) => ({ ...tarjeta, path: enCa(tarjeta.path) })) : tareas
   }
 
-  const tareas = [
-    ...componer(registro.brechas, false),
-    ...componer(traducirRegistro(registro).brechas, true),
-  ]
+  const tareas = [...componer(registro.brechas, false)]
 
   // Genera las tarjetas OG con un pool acotado de lienzos en paralelo (o copia desde caché incremental).
   let indiceTarjeta = 0
@@ -439,7 +434,7 @@ export async function tarjetas({ dir, registro }) {
   )
 
   // El informe tiene una portada horizontal y una lámina vertical descargable.
-  for (const ca of [false, true]) {
+  for (const ca of [false]) {
     const base = ca ? 'ca/2026' : '2026'
     await writeFile(new URL('og/' + base + '.png', dir), await laminaAnual(registro.brechas, ca, false))
     await writeFile(new URL(base + '/resumen.png', dir), await laminaAnual(registro.brechas, ca, true))
@@ -480,6 +475,14 @@ export async function tarjetas({ dir, registro }) {
     }
     await rm(destino(original(id)))
   })
+
+  // Astro copia también los recursos del proyecto español. Conservamos solo los del registro local.
+  for (const ruta of ['ca', 'capturas', 'midudev.webp', 'registro.png'])
+    await rm(new URL(ruta, dir), { recursive: true, force: true })
+  for (const archivo of await readdir(new URL('medios/', dir)))
+    if (!medios.some(({ id }) => archivo === id + '.svg')) await rm(new URL('medios/' + archivo, dir))
+  for (const archivo of await readdir(new URL('logos/', dir)))
+    if (archivo.endsWith('.png')) await rm(new URL('logos/' + archivo, dir))
 
   // En local se guardan las de otras ramas y las de la muestra. En Cloudflare, solo las de esta compilación:
   // la carpeta se descarga y se sube entera en cada despliegue.

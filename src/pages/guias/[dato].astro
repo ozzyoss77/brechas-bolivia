@@ -8,7 +8,6 @@ import Externo from '../../components/Externo.astro'
 import Icon from '../../components/Icon.astro'
 import Pregunta from '../../components/Pregunta.astro'
 import { datos, datosConGuia, nombreDato } from '../../data/guias'
-import { guiasCa } from '../../data/guias-ca'
 import { guias, revisionGuias } from '../../data/guias-textos'
 import { articleData, fecha } from '../../data/registro'
 import { idioma } from '../../data/idioma'
@@ -25,7 +24,7 @@ export function getStaticPaths({ routePattern }: { routePattern: string }) {
 }
 
 const { dato } = Astro.props
-const guia = (ca ? guiasCa : guias)[dato]
+const guia = guias[dato]
 const casos = brechas.filter((b) => b.expuestos.includes(dato))
 ---
 
@@ -78,10 +77,7 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
     </ul>
     <Pregunta />
     <h2>{t('Últimas brechas con este dato', 'Darreres bretxes amb aquesta dada')}</h2>
-    <p>
-      {ca ? <>Al registre hi ha {casos.length} {casos.length === 1 ? 'bretxa que la va poder exposar' : 'bretxes que la van poder exposar'}. Les més recents:</> :
-        <>En el registro hay {casos.length} {casos.length === 1 ? 'brecha que pudo' : 'brechas que pudieron'} exponerlo. Las más recientes:</>}
-    </p>
+    <p>{casos.length ? 'Avisos recientes del registro que mencionan este dato.' : 'Aún no hay fichas que documenten la exposición de este dato.'}</p>
     <ul>
       {casos.slice(0, 5).map((b) => (
         <li>

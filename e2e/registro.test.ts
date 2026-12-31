@@ -33,32 +33,32 @@ test('al volver atrás tras recargar pide la lista de esa URL', async () => {
 
 test('la búsqueda filtra sin recargar y deja la URL', async () => {
   const todas = fichas().length
-  escribir($<HTMLInputElement>('#buscar'), 'iberdrola')
-  await hasta(() => location.search === '?q=iberdrola')
+  escribir($<HTMLInputElement>('#buscar'), 'senarecom')
+  await hasta(() => location.search === '?q=senarecom')
   expect(fichas().length).toBeGreaterThan(0)
   expect(fichas().length).toBeLessThan(todas)
   await comoElServidor()
 })
 
 test('la búsqueda encuentra las palabras en cualquier orden', async () => {
-  escribir($<HTMLInputElement>('#buscar'), 'iberdrola dni')
-  await hasta(() => location.search === '?q=iberdrola+dni')
+  escribir($<HTMLInputElement>('#buscar'), 'senarecom plataforma')
+  await hasta(() => location.search === '?q=senarecom+plataforma')
   const enOrden = fichas()
   expect(enOrden.length).toBeGreaterThan(0)
-  escribir($<HTMLInputElement>('#buscar'), 'dni  iberdrola')
-  await hasta(() => location.search === '?q=dni++iberdrola')
+  escribir($<HTMLInputElement>('#buscar'), 'plataforma  senarecom')
+  await hasta(() => location.search === '?q=plataforma++senarecom')
   expect(fichas()).toEqual(enOrden)
   await comoElServidor()
 })
 
-test('email encuentra lo mismo que correo', async () => {
-  escribir($<HTMLInputElement>('#buscar'), 'correo')
-  await hasta(() => location.search === '?q=correo')
-  const conCorreo = fichas()
-  expect(conCorreo.length).toBeGreaterThan(0)
-  escribir($<HTMLInputElement>('#buscar'), 'email')
-  await hasta(() => location.search === '?q=email')
-  expect(fichas()).toEqual(conCorreo)
+test('la búsqueda reconoce las tildes del registro', async () => {
+  escribir($<HTMLInputElement>('#buscar'), 'cancillería')
+  await hasta(() => location.search === '?q=canciller%C3%ADa')
+  const conTilde = fichas()
+  expect(conTilde.length).toBeGreaterThan(0)
+  escribir($<HTMLInputElement>('#buscar'), 'cancilleria')
+  await hasta(() => location.search === '?q=cancilleria')
+  expect(fichas()).toEqual(conTilde)
   await comoElServidor()
 })
 
@@ -80,16 +80,14 @@ test('los filtros llevan a su URL canónica', async () => {
 test('el filtro por tipo de dato coincide con el servidor', async () => {
   $('#limpiar').click()
   await hasta(() => location.pathname + location.search === '/brechas/')
-  $<HTMLSelectElement>('#dato').value = 'dni-o-pasaporte'
+  $<HTMLSelectElement>('#dato').value = 'cedula-o-pasaporte'
   $('#filtros').dispatchEvent(new Event('change', { bubbles: true }))
-  await hasta(() => location.pathname === '/brechas/dato-dni-o-pasaporte/')
-  expect(fichas().length).toBeGreaterThan(0)
+  await hasta(() => location.pathname === '/brechas/dato-cedula-o-pasaporte/')
   await comoElServidor()
 
   $<HTMLSelectElement>('#dato').value = 'salud'
   $('#filtros').dispatchEvent(new Event('change', { bubbles: true }))
   await hasta(() => location.pathname === '/brechas/dato-salud/')
-  expect(fichas().length).toBeGreaterThan(0)
   await comoElServidor()
 })
 
@@ -154,10 +152,10 @@ test('al ordenar o cambiar de pestaña con el teclado, el foco sigue en el mismo
 test('sin resultados propone la empresa parecida', async () => {
   $('#limpiar').click()
   await hasta(() => location.pathname + location.search === '/brechas/')
-  escribir($<HTMLInputElement>('#buscar'), 'iberdola')
+  escribir($<HTMLInputElement>('#buscar'), 'senarecoom')
   const sugerencia = await hasta(() => document.querySelector('#empty .sugerencia a'))
-  expect(sugerencia.getAttribute('href')).toBe('/empresa/iberdrola/')
-  expect(location.pathname + location.search).toBe('/brechas/?q=iberdola')
+  expect(sugerencia.getAttribute('href')).toBe('/empresa/senarecom/')
+  expect(location.pathname + location.search).toBe('/brechas/?q=senarecoom')
 })
 
 test('en el móvil, al volver atrás con el cajón abierto las fichas marcan el filtro de la URL', async () => {

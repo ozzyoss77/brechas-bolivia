@@ -8,11 +8,11 @@ const patrones: [letra: string, patron: RegExp][] = [
   ],
   [
     'g',
-    /(copias?|imagen|imagenes|fotocopias?|fotos?|fotografias?) (escaneadas? )?(de los?|del|de) (dni|documento|pasaporte)|documentos? de identidad escaneados?|el documento escaneado|\bdni( o nie)? (y su archivo|\([^)]*imagen)/,
+    /(copias?|imagen|imagenes|fotocopias?|fotos?|fotografias?) (escaneadas? )?(de los?|de la|del|de) (dni|cedula|ci|documento|pasaporte)|documentos? de identidad escaneados?|el documento escaneado|\bdni( o nie)? (y su archivo|\([^)]*imagen)/,
   ],
   [
     'h',
-    /\bfoto(grafia)?s?\b(?! (de los?|del|de) (dni|documento|pasaporte))|\bselfie?s?\b|imagen del rostro/,
+    /\bfoto(grafia)?s?\b(?! (de los?|de la|del|de) (dni|cedula|ci|documento|pasaporte))|\bselfie?s?\b|imagen del rostro/,
   ],
   ['f', /(fecha|ano|lugar) (y el lugar )?de nacimiento/],
   ['e', /\bcorreos?\b(?! postal)/],

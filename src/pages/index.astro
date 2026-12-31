@@ -14,6 +14,7 @@ import Icon from '../components/Icon.astro'
 import Huella from '../components/Huella.astro'
 import NotaRegistro from '../components/NotaRegistro.astro'
 import Medios from '../components/Medios.astro'
+import { medios } from '../data/medios'
 import { leerIndice } from '../data/almacen'
 import { masGraves } from '../data/consultas'
 import { slug } from '../data/registro'
@@ -32,8 +33,8 @@ const { brechas, empresas, instituciones } = recuento
 ---
 
 <Layout
-  title={t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya')}
-  description={ca ? `Consulta ${brechas} bretxes de seguretat i filtracions de dades de ${empresas} empreses i ${instituciones} institucions a Espanya. Cerca una entitat i mira què es va exposar.` : `Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} empresas y ${instituciones} instituciones en España. Busca una entidad y mira qué se expuso.`}
+  title={t('Registro de brechas de seguridad en Bolivia', 'Registre de bretxes de seguretat a Espanya')}
+  description={ca ? `Consulta ${brechas} bretxes de seguretat i filtracions de dades de ${empresas} empreses i ${instituciones} institucions a Espanya. Cerca una entitat i mira què es va exposar.` : `Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} ${empresas === 1 ? 'empresa' : 'empresas'} y ${instituciones} instituciones en Bolivia. Busca una entidad y mira qué se expuso.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
   transiciones
@@ -42,9 +43,9 @@ const { brechas, empresas, instituciones } = recuento
   <section class="intro">
     <Huella />
     <h1>
-      brechas.es{' '}
+      brechasbo.com{' '}
       <span>{t(
-        'Registro público de brechas de seguridad y\u00a0exposición de datos personales en España',
+        'Registro público de brechas de seguridad y\u00a0exposición de datos personales en Bolivia',
         'Registre públic de bretxes de seguretat i\u00a0exposició de dades personals a Espanya',
       )}</span>
     </h1>
@@ -70,7 +71,7 @@ const { brechas, empresas, instituciones } = recuento
   </section>
   <Explorar vista="brechas" {indice} />
   <Ayuda />
-  <Contexto />
-  <Medios />
+  <Contexto brechas={indice.brechas} />
+  {medios.length > 0 && <Medios />}
   <script src="../buscador-portada.ts"></script>
 </Layout>

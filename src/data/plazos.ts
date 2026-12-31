@@ -58,6 +58,7 @@ export function frasePlazo(fechas: Fechas, ca = false) {
 }
 
 export function mediana(valores: number[]) {
+  if (!valores.length) return null
   const orden = valores.toSorted((a, b) => a - b)
   const centro = orden.length >> 1
   return orden.length % 2 ? orden[centro] : (orden[centro - 1] + orden[centro]) / 2

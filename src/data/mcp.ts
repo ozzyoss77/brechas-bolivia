@@ -3,12 +3,19 @@ import { contiene, normalizar, palabras } from './busqueda'
 import { categoriasDato, expone } from './categorias'
 import type { Riesgo } from './registro'
 
-const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
+const niveles = {
+  low: 'Bajo',
+  medium: 'Medio',
+  high: 'Alto',
+  very_high: 'Muy alto',
+  unknown: 'Sin determinar',
+} as const
 type Nivel = keyof typeof niveles
 const nombres = Object.keys(niveles) as Nivel[]
 const categorias = categoriasDato.map((categoria) => categoria.mcp)
 const tiposDatos = categoriasDato.map((categoria) => `${categoria.mcp} (${categoria.es})`).join(', ')
 const nivelInverso: Record<Riesgo, Nivel> = {
+  'Sin determinar': 'unknown',
   Bajo: 'low',
   Medio: 'medium',
   Alto: 'high',
@@ -37,7 +44,7 @@ export const herramienta = {
   name: 'search_breaches',
   title: 'Search public breach notices',
   description:
-    'Search the public brechas.es register of documented data breaches affecting people in Spain, newest notice first. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters, including dataType for the category of exposed data. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
+    'Search the public brechasbo.com register of documented data breaches affecting people in Bolivia, newest notice first. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters, including dataType for the category of exposed data. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
   inputSchema: objeto(
     {
       company: { ...busqueda, description: 'Words of a company or organisation name, in any order.' },
@@ -46,7 +53,7 @@ export const herramienta = {
       risk: {
         type: 'string',
         enum: nombres,
-        description: 'Editorial risk level estimated by brechas.es.',
+        description: 'Editorial risk level estimated by brechasbo.com.',
       },
       dataType: {
         type: 'string',
@@ -56,7 +63,7 @@ export const herramienta = {
       affectedData: {
         ...busqueda,
         description:
-          'Words in the published description of affected data. All of them must appear, in any order. Use Spanish terms such as DNI, IBAN or historia clínica.',
+          'Words in the published description of affected data. All of them must appear, in any order. Use Spanish terms such as cédula, cuenta bancaria or historia clínica.',
       },
       limit: {
         type: 'integer',

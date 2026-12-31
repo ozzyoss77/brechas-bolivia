@@ -213,28 +213,30 @@ export function textosListado(
     vista === 'brechas'
       ? cuantas(recuento.brechas, vista, ca) + (entidades && t(' en ', ' a ') + entidades)
       : cuantas(recuento[vista], vista, ca)
-  const inicio = `${titulo}: ${total}${t(' en España', ' a Espanya')}`
+  const inicio = `${titulo}: ${total}${t(' en Bolivia', ' a Espanya')}`
   const descripcion = elegir(
     limites.descripcion,
     `${inicio}, ${t('con', 'amb')} ${vista === 'brechas' ? t('los datos afectados, la fecha y las fuentes de cada caso', 'les dades afectades, la data i les fonts de cada cas') : t('el número de casos y la fecha del último aviso de cada una', 'el nombre de casos i la data del darrer avís de cadascuna')}.`,
     `${inicio}, ${t('con', 'amb')} ${vista === 'brechas' ? t('los datos afectados y las fuentes', 'les dades afectades i les fonts') : t('el número de casos y el último aviso', 'el nombre de casos i el darrer avís')}.`,
   )
-  const enEspana = titulo + t(' en España', ' a Espanya')
+  const enBolivia = titulo + t(' en Bolivia', ' a Espanya')
   const pagina =
-    filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
+    filtros.q || (filtros.anio && filtros.riesgo) || enBolivia.length > limites.titulo
+      ? titulo
+      : enBolivia
   if (vista === 'brechas' && !detalle && !filtros.q) {
     const anio = new Date().getFullYear()
     return {
       titulo,
       pagina: t(
-        `Últimas brechas de seguridad en España (${anio})`,
+        `Últimas brechas de seguridad en Bolivia (${anio})`,
         `Últimes bretxes de seguretat a Espanya (${anio})`,
       ),
       total,
       descripcion,
     }
   }
-  if ((filtros.sector || filtros.dato) && pagina.length > limites.titulo) {
+  if ((filtros.sector || filtros.dato || filtros.riesgo) && pagina.length > limites.titulo) {
     return {
       titulo,
       pagina: pagina.replace(t(' de seguridad', ' de seguretat'), ''),

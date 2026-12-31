@@ -25,6 +25,6 @@ test('el menú se cierra al girar una tableta y al salir de la página', () => {
 test('la ficha de una institución marca Instituciones en el menú', async () => {
   const marcada = async (id: string) =>
     $('#menu a[aria-current]', await delServidor(`/empresa/${id}/`)).getAttribute('href')
-  expect(await marcada('elejido')).toBe('/instituciones/')
-  expect(await marcada('iberdrola')).toBe('/empresas/')
+  expect(await marcada('agetic')).toBe('/instituciones/')
+  expect(await marcada('viva')).toBe('/empresas/')
 })

@@ -9,3 +9,5 @@ dist/
 *.key
 config.local.json
 migrations/
+.wrangler/
+scripts/filtro.local.mjs

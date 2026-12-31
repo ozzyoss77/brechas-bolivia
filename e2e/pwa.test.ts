@@ -85,10 +85,8 @@ test('sin red o si no responde, el service worker enseña la página sin conexi�
   await instalado
   const archivos = [...guardados.keys()]
   expect(archivos).toContain('/sin-conexion/')
-  expect(archivos).toContain('/ca/sense-connexio/')
-  expect(
-    archivos.every((ruta) => /^(?:\/_astro\/|\/sin-conexion\/$|\/ca\/sense-connexio\/$)/.test(ruta)),
-  ).toBe(true)
+  expect(archivos).not.toContain('/ca/sense-connexio/')
+  expect(archivos.every((ruta) => /^(?:\/_astro\/|\/sin-conexion\/$)/.test(ruta))).toBe(true)
   expect(archivos.some((a) => a.endsWith('.css'))).toBe(true)
   expect(archivos.some((a) => a.endsWith('.woff2'))).toBe(true)
 
@@ -115,7 +113,7 @@ test('sin red o si no responde, el service worker enseña la página sin conexi�
     expect(await (await pagina)!.text()).toContain('<h1>Sin conexión')
     expect(cancelada).toBe(red === 'colgada')
     expect(plazo).toBeUndefined()
-    expect(await (await responder('/ca/bretxes/', 'navigate'))!.text()).toContain('<h1>Sense connexió')
+    expect(await (await responder('/instituciones/', 'navigate'))!.text()).toContain('<h1>Sin conexión')
     expect(
       (await responder(
         archivos.find((a) => a.endsWith('.css'))!,

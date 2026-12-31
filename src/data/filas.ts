@@ -61,33 +61,27 @@ export function gruposExplorar(
       : ''
   }
   return Object.entries(grupos)
-    .map(
-      ([titulo, enlaces]) =>
-        `<div><dt>${titulo}</dt><dd><ul>${enlaces.map(enlace).join('')}</ul></dd></div>`,
-    )
+    .map(([titulo, enlaces]) => {
+      const items = enlaces.map(enlace).join('')
+      return items ? `<div><dt>${titulo}</dt><dd><ul>${items}</ul></dd></div>` : ''
+    })
     .join('')
 }
 
 function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolean })[], ca: boolean) {
   const t = elegirIdioma(ca)
   let pendiente = false
-  let ibex = false
   let publica = false
-  let factura = false
   let participada = false
   for (const e of empresas) {
     if (!pendiente && e.revisar) pendiente = true
-    if (!ibex && e.ibex35) ibex = true
     if (!publica && e.publica) publica = true
-    if (!factura && e.gran_empresa) factura = true
     if (!participada && e.participacion_publica) participada = true
-    if (pendiente && ibex && publica && factura && participada) break
+    if (pendiente && publica && participada) break
   }
   const items: [string, string][] = []
   if (pendiente) items.push(['pendiente', t('Alcance por confirmar', 'Abast per confirmar')])
-  if (ibex) items.push(['ibex', 'IBEX 35'])
   if (publica) items.push(['publica', t('Sector público', 'Sector públic')])
-  if (factura) items.push(['factura', 'Factura +1.000 M€'])
   if (participada) items.push(['participada', t('Participación pública', 'Participació pública')])
   if (!items.length) return ''
   return `<ul class="leyenda-lista" aria-hidden="true">${items
@@ -96,34 +90,17 @@ function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolea
 }
 
 function etiquetasIconosHtml(
-  empresa: Distintivos & { nombre: string },
+  empresa: Distintivos,
   porConfirmar: boolean,
   ca: boolean,
 ) {
   const t = elegirIdioma(ca)
-  const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
+  const { publica, participacion_publica } = empresa
   const partes: string[] = []
   if (porConfirmar)
     partes.push(
       `<span class="icono pendiente" role="img" aria-label="${t('Alcance por confirmar', 'Abast per confirmar')}">${iconoUse('pendiente', 17)}</span>`,
     )
-  if (ibex35) {
-    if (ibex35 === nombre)
-      partes.push(
-        `<span class="icono ibex-propia" role="img" aria-label="IBEX 35">${iconoUse('ibex', 17)}</span>`,
-      )
-    else {
-      const d = esc(
-        t(
-          `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
-          `Pertany al grup ${ibex35}, que forma part de l’IBEX 35`,
-        ),
-      )
-      partes.push(
-        `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('ibex', 17)}</span>`,
-      )
-    }
-  }
   if (publica) {
     const fija = publica === 'empresa' ? 'publica-empresa' : 'publica-organismo'
     const label = publica === 'empresa' ? 'Empresa pública' : t('Organismo público', 'Organisme públic')
@@ -131,10 +108,6 @@ function etiquetasIconosHtml(
       `<span class="icono ${fija}" role="img" aria-label="${label}">${iconoUse('publica', 17)}</span>`,
     )
   }
-  if (gran_empresa)
-    partes.push(
-      `<span class="icono factura" role="img" aria-label="Factura +1.000 M€">${iconoUse('factura', 17)}</span>`,
-    )
   if (participacion_publica) {
     const d = esc(t('Participación pública: ', 'Participació pública: ') + participacion_publica)
     partes.push(

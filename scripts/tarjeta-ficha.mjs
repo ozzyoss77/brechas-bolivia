@@ -3,6 +3,7 @@ import { sinNombre } from '../src/data/titular.ts'
 const tinta = '#19191b'
 // Los colores y las barras del icono de riesgo de la web (.level0–3 en global.css), en grande.
 const niveles = {
+  'Sin determinar': { barras: 0, fondo: '#c7c7d0', sobre: tinta },
   Bajo: { barras: 1, fondo: '#4f9160', sobre: tinta },
   Medio: { barras: 2, fondo: '#deab15', sobre: tinta },
   Alto: { barras: 3, fondo: '#f17f30', sobre: tinta },
@@ -68,7 +69,7 @@ export function pintarFicha(ctx, { huella, marca, nombre, titulo, aviso, riesgo,
   ctx.drawImage(huella, margen - 2, 50, 47, 50)
   ctx.fillStyle = tinta
   ctx.font = '42px RegistroSerif'
-  ctx.fillText('brechas.es', margen + 56, 90)
+  ctx.fillText('brechasbo.com', margen + 56, 90)
 
   const escala = logo / Math.max(marca.width, marca.height)
   const w = marca.width * escala

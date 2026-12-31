@@ -1,9 +1,14 @@
 /** Datos expuestos con guía propia, del más delicado al menos. La letra es la de cruce.ts. */
 export const datosConGuia = {
   salud: { letra: 's', ruta: '/guias/salud/', nombre: 'Datos de salud', tuyo: 'tus datos de salud' },
-  dni: { letra: 'd', ruta: '/guias/dni/', nombre: 'DNI, NIE o pasaporte', tuyo: 'tu DNI' },
+  dni: {
+    letra: 'd',
+    ruta: '/guias/cedula/',
+    nombre: 'Cédula de identidad o pasaporte',
+    tuyo: 'tu cédula',
+  },
   tarjeta: { letra: 't', ruta: '/guias/tarjeta/', nombre: 'Tarjeta bancaria', tuyo: 'tu tarjeta' },
-  iban: { letra: 'i', ruta: '/guias/iban/', nombre: 'IBAN', tuyo: 'tu IBAN' },
+  iban: { letra: 'i', ruta: '/guias/cuenta/', nombre: 'Cuenta bancaria', tuyo: 'tu cuenta bancaria' },
   contrasena: { letra: 'c', ruta: '/guias/contrasena/', nombre: 'Contraseña', tuyo: 'tu contraseña' },
   contacto: {
     letra: 'm',

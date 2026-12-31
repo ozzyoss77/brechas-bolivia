@@ -8,7 +8,9 @@ interface Turnstile {
   render(caja: HTMLElement, opciones: Record<string, unknown>): string
   remove(id: string): void
 }
-const claveTurnstile = esLocal(location.hostname) ? claveDePrueba : '0x4AAAAAAG8FFrtFwADYrRql'
+const claveTurnstile = esLocal(location.hostname)
+  ? claveDePrueba
+  : import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
 const turnstileDe = () => (window as unknown as { turnstile?: Turnstile }).turnstile
 let guion: Promise<Turnstile> | undefined
 
@@ -112,12 +114,17 @@ function actualizar(texto: HTMLTextAreaElement) {
   else ayuda.textContent = t('Solo texto', 'Només text')
 
   button.disabled =
-    !cifradoDisponible || texto.readOnly || faltan > 0 || texto.value.length > texto.maxLength
+    !claveTurnstile ||
+    !cifradoDisponible ||
+    texto.readOnly ||
+    faltan > 0 ||
+    texto.value.length > texto.maxLength
   if (!cifradoDisponible)
     estado.textContent = t(
       'Para cifrar el aviso, abre la web por HTTPS en un navegador compatible con Web Crypto.',
       'Per xifrar l’avís, obre el web per HTTPS en un navegador compatible amb Web Crypto.',
     )
+  if (!claveTurnstile) estado.textContent = 'El buzón de avisos aún no está habilitado.'
   sinScript.hidden = true
   return { button, estado, mensaje }
 }
@@ -162,7 +169,7 @@ document.addEventListener('submit', async (event) => {
   button.setAttribute('aria-busy', 'true')
   estado.textContent = ''
   const sinComprobar = t(
-    'No hemos podido comprobar que no eres un programa. Inténtalo de nuevo, desactiva los bloqueadores en esta página o escríbenos por correo.',
+    'No hemos podido comprobar que no eres un programa. Inténtalo de nuevo, desactiva los bloqueadores en esta página.',
     'No hem pogut comprovar que no ets un programa. Torna-ho a provar, desactiva els blocadors en aquesta pàgina o escriu-nos per correu.',
   )
   try {
@@ -226,12 +233,11 @@ document.addEventListener('submit', async (event) => {
 iniciar()
 window.addEventListener('pageshow', iniciar)
 
-fetch('/api/correo')
-  .then((res) => res.json())
-  .then(({ activo }) => {
-    if (!activo) {
-      document.getElementById('correo')!.hidden = true
-      document.getElementById('pendiente')!.hidden = false
-    }
-  })
-  .catch(() => {})
+const correo = document.getElementById('correo')
+if (correo)
+  fetch('/api/correo')
+    .then((res) => res.json())
+    .then(({ activo }) => {
+      correo.hidden = !activo
+    })
+    .catch(() => {})

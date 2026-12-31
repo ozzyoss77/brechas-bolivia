@@ -3,7 +3,7 @@ import { articleData, fecha, riesgos, type Brecha, type Resumen } from './regist
 
 /** Google puede recortar los títulos y las descripciones más largos. */
 export const limites = { titulo: 60, descripcion: 155 }
-const marca = ' · brechas.es'
+const marca = ' · brechasbo.com'
 
 /** La primera opción que cabe. Van de la más completa a la más corta. */
 export const elegir = (maximo: number, ...opciones: string[]) =>
@@ -12,7 +12,7 @@ export const elegir = (maximo: number, ...opciones: string[]) =>
 /** Añade el nombre de la web solo si cabe: Google ya lo muestra encima del título. */
 export const conMarca = (titulo: string) => elegir(limites.titulo, titulo + marca, titulo)
 
-const mesAnio = /* @__PURE__ */ new Intl.DateTimeFormat('es-ES', {
+const mesAnio = /* @__PURE__ */ new Intl.DateTimeFormat('es-BO', {
   timeZone: 'UTC',
   month: 'long',
   year: 'numeric',
@@ -62,7 +62,10 @@ export function de(nombre: string, ca = false) {
 // Solo para el título. La ficha y sus datos estructurados mantienen el nombre completo.
 function nombreCorto(nombre: string) {
   return nombre
-    .replace('Colegio de Administradores de Fincas de Málaga y Melilla', 'Colegio de Administradores de Fincas Málaga-Melilla')
+    .replace(
+      'Colegio de Administradores de Fincas de Málaga y Melilla',
+      'Colegio de Administradores de Fincas Málaga-Melilla',
+    )
     .replace('Registro Informático Valenciano de Identificación Animal', 'RIVIA')
 }
 
@@ -99,7 +102,9 @@ export function tituloBrecha(
       `${nombre} · ${anio}`,
     )
   }
-  const mesCorto = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(new Date(fecha))
+  const mesCorto = new Intl.DateTimeFormat('es-BO', { month: 'short', timeZone: 'UTC' }).format(
+    new Date(fecha),
+  )
   const periodo = `${mesCorto.replace(/\.$/, '')}. ${anio}`
   return elegir(
     limites.titulo,
@@ -164,7 +169,6 @@ export const tituloEmpresa = (entidad: string, ca = false) => {
         `Brechas ${de(nombre)}`,
         `${nombre}: brechas`,
       )
-
 }
 
 const lista = /* @__PURE__ */ new Intl.ListFormat('es')

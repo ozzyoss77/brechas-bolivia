@@ -1,7 +1,6 @@
 ---
-import Externo from './Externo.astro'
 import Icon from './Icon.astro'
-import { asuntoCa, asuntoSupresionCa, asuntoSupresion, correo, modeloAepd, modeloSupresion, solicitud, supresion } from '../data/pregunta'
+import { asuntoCa, asuntoSupresionCa, asuntoSupresion, correo, solicitud, supresion } from '../data/pregunta'
 import { aEntitat } from '../data/textos'
 import { idioma } from '../data/idioma'
 import type { SvgIconName } from '../data/iconos'
@@ -15,8 +14,8 @@ interface Props {
   aviso?: string
 }
 const { nombre, privacidad, aviso } = Astro.props
-const texto = solicitud(nombre, aviso, ca)
-const textoSupresion = supresion(nombre, aviso, ca)
+const texto = solicitud(nombre, aviso)
+const textoSupresion = supresion(nombre, aviso)
 const derechos: { icono: SvgIconName; titulo: string; detalle: string }[] = [
   {
     icono: 'dato',
@@ -33,8 +32,8 @@ const derechos: { icono: SvgIconName; titulo: string; detalle: string }[] = [
   },
   {
     icono: 'calendar',
-    titulo: t('Gratis y en un mes', 'Gratis i en un mes'),
-    detalle: t('Es el plazo por norma general.', 'És el termini per norma general.'),
+    titulo: t('Cómo hacer seguimiento', 'Gratis i en un mes'),
+    detalle: t('Pide un número de solicitud.', 'És el termini per norma general.'),
   },
 ]
 ---
@@ -42,7 +41,7 @@ const derechos: { icono: SvgIconName; titulo: string; detalle: string }[] = [
 <section class="pregunta" id="preguntar" aria-labelledby="preguntar-titulo">
   <h2 id="preguntar-titulo">{ca ? `Pregunta ${nombre ? aEntitat(nombre) : 'a l’empresa'} quines dades teves té` : `Pregunta a ${nombre ?? 'la empresa'} qué tiene de ti`}</h2>
   <p>{t(
-    'Tienes derecho a saberlo. El texto ya está escrito: pon tu nombre y envíalo.',
+    'Adapta el texto a tu caso y envíalo por un canal oficial de la entidad.',
     'Tens dret a saber-ho. El text ja està escrit: posa-hi el teu nom i envia’l.',
   )}</p>
   <ul class="derechos">
@@ -64,58 +63,27 @@ const derechos: { icono: SvgIconName; titulo: string; detalle: string }[] = [
       {t('Copiar el texto', 'Copia el text')}
     </button>
   </div>
-  {!privacidad && (
-    <p class="nota">
-      {nombre && t(
-        'No tenemos el correo de su responsable de protección de datos. ',
-        'No tenim el correu del seu responsable de protecció de dades. ',
-      )}
-      {t('Busca el correo en la política de privacidad de su web. Suele empezar por «dpd», «dpo», «privacidad» o «protección de datos».',
-        'Busca el correu a la política de privacitat del seu web. Sol començar per «dpd», «dpo», «privacitat» o «protecció de dades».')}
-    </p>
-  )}
+  {!privacidad && <p class="nota">Consulta los canales de atención o la política de privacidad de la entidad para saber dónde enviar tu solicitud.</p>}
   <details>
     <summary>{t('Ver el texto', 'Mostra el text')}</summary>
     <pre id="solicitud">{texto}</pre>
-    <p class="nota">{t('Es un resumen del', 'És un resum del')} <Externo href={modeloAepd}>{t('modelo de la AEPD', 'model de l’AEPD')}</Externo>.</p>
   </details>
 
   <div class="consejos">
     <div>
-      <h3>{t('Antes de enviarlo', 'Abans d’enviar-lo')}</h3>
-      <ul>
-        <li>{t('Escribe desde el correo con el que te conoce la empresa.', 'Escriu des de l’adreça que coneix l’empresa.')}</li>
-        <li>{t('No mandes una copia de tu DNI si no te la pide con un motivo.', 'No enviïs una còpia del DNI si no te la demana amb un motiu.')}</li>
-      </ul>
+      <h3>Antes de enviarlo</h3>
+      <ul><li>Confirma la dirección de destino.</li><li>Evita adjuntar tu cédula por correo.</li></ul>
     </div>
     <div>
-      <h3>{t('Si no contesta en un mes', 'Si no respon en un mes')}</h3>
-      <ul>
-        <li>
-          {t('Puedes', 'Pots')} <Externo href="https://sedeaepd.gob.es/">{t('reclamar ante la AEPD', 'reclamar a l’AEPD')}</Externo>.
-        </li>
-        <li>
-          {t(
-            'Si es una administración de Cataluña, Andalucía o País Vasco, reclama ante la autoridad',
-            'Si és una administració de Catalunya, Andalusia o el País Basc, reclama a l’autoritat',
-          )}{' '}
-          <Externo href="https://www.apdcat.cat/es/persones/reclama-i-denuncia">catalana</Externo>,{' '}
-          <Externo href="https://www.ctpdandalucia.es/area-de-proteccion-de-datos/reclamaciones-ante-el-consejo-por-vulneracion-la-normativa-proteccion-datos-personales">{t('andaluza', 'andalusa')}</Externo>{' '}
-          o <Externo href="https://www.avpd.eus/avpd-como-reclamar/webavpd01-content/es/">{t('vasca', 'basca')}</Externo>.
-        </li>
-      </ul>
+      <h3>Si no recibes respuesta</h3>
+      <ul><li>Conserva la constancia de envío.</li><li>Consulta el estado de tu solicitud en un canal oficial.</li></ul>
     </div>
   </div>
-
   <details class="borrado">
     <summary>
       <h3>{t('Si ya no eres cliente, pide que borren tus datos', 'Si ja no ets client, demana que esborrin les teves dades')}</h3>
     </summary>
-    <p>
-      {t('Si ya no los necesita, tiene que borrarlos. Si la ley le obliga a guardar alguno, como las facturas, debe decirte cuál y bloquearlo para que nadie lo use mientras tanto.',
-        'Si ja no les necessita, les ha d’esborrar. Si la llei l’obliga a conservar alguna dada, com les factures, t’ha de dir quina i bloquejar-la perquè ningú no la faci servir mentrestant.')}
-    </p>
-    <p>{t('Si sigues siendo cliente, primero tendrás que darte de baja.', 'Si encara ets client, primer t’hauràs de donar de baixa.')}</p>
+    <p>Puedes pedir que eliminen la información que ya no necesiten y que te expliquen qué datos deben conservar y por cuánto tiempo.</p>
     <div class="botones">
       {privacidad && (
         <a class="boton secundario" href={correo(privacidad, textoSupresion, ca ? asuntoSupresionCa : asuntoSupresion)}>
@@ -127,7 +95,6 @@ const derechos: { icono: SvgIconName; titulo: string; detalle: string }[] = [
     <details>
       <summary>{t('Ver el texto', 'Mostra el text')}</summary>
       <pre id="supresion">{textoSupresion}</pre>
-      <p class="nota">{t('Es un resumen del', 'És un resum del')} <Externo href={modeloSupresion}>{t('modelo de la AEPD', 'model de l’AEPD')}</Externo>.</p>
     </details>
   </details>
 </section>

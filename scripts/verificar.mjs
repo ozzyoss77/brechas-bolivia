@@ -4,7 +4,6 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
 import { parrafos } from '../src/data/parrafos.ts'
-import { comprobarTraducciones, traducirRegistro } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 import { ultimasAltas } from '../src/data/altas.ts'
 import { categoriasDato, claveDeCategoria, expone } from '../src/data/categorias.ts'
@@ -13,18 +12,10 @@ import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
 import { claveSector, contar as contarEntidades, esInstitucion, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
-import { enCa, idioma, sectoresCa, sinIdioma } from '../src/data/idioma.ts'
-import { medios } from '../src/data/medios.ts'
+import { idioma, sinIdioma } from '../src/data/idioma.ts'
 import { parecidos } from '../src/data/parecidos.ts'
 import { diasHastaAviso } from '../src/data/plazos.ts'
-import {
-  asuntoCa,
-  asuntoSupresionCa,
-  asuntoSupresion,
-  correo,
-  solicitud,
-  supresion,
-} from '../src/data/pregunta.ts'
+import { asuntoSupresion, correo, solicitud, supresion } from '../src/data/pregunta.ts'
 import { avisoDel, graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
@@ -36,8 +27,9 @@ import {
 } from '../src/data/textos.ts'
 
 const registro = leerRegistro()
-console.log(comprobarTraducciones(registro) + ' textos del registro con traducción al catalán')
-const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones, cronologia } = registro
+assert(registro.brechas.length > 0, 'El registro está vacío')
+const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones, cronologia } =
+  registro
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 const letrasDe = new Map(brechas.map((b) => [slug(b), detallar(b.datos, leerDatos(b.expuestos))]))
 
@@ -46,17 +38,17 @@ for (const { id, sector, publica, participacion_publica } of empresas) {
   assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/, 'Identificador de empresa')
   accessSync('public' + original(id))
   assert(historial.has(id), 'Empresa sin brechas: ' + id)
-  assert(sectoresCa.has(sector), 'Traduce el sector en src/data/idioma.ts: ' + sector)
   assert(sector !== 'Administración' || publica, 'Falta la etiqueta del sector público en ' + id)
   assert(!publica || !participacion_publica, 'Etiquetas públicas incompatibles en ' + id)
 }
 const etiquetadas = new Set(
   empresas
-    .filter((e) => e.ibex35 || e.gran_empresa || e.publica || e.participacion_publica)
+    .filter((e) => e.publica || e.participacion_publica)
     .map((e) => e.id),
 )
-const documentadas = new Set(fuentes.map(slug))
-for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
+const documentadas = new Set(fuentes.filter((f) => f.url.startsWith('https://')).map(slug))
+for (const caso of brechas)
+  assert(documentadas.has(slug(caso)), 'Falta al menos una fuente pública HTTPS en ' + slug(caso))
 // El correo que una entidad envía a sus clientes no tiene enlace: las copias web muestran al destinatario.
 const sinEnlace = 'Correo enviado a clientes'
 for (const { url, titulo } of fuentes) {
@@ -85,8 +77,8 @@ for (const fila of [
 assert.equal(detallar('Nombre y correo. La tienda excluye teléfonos y pedidos.', ['contacto']), 'ne')
 assert.equal(detallar('Sin confirmar. El atacante dice tener nombres.', []), '')
 
-// Las negritas de la ficha tienen que estar tal cual en un párrafo, en los dos idiomas.
-for (const [local, ca] of [[registro], [traducirRegistro(registro), true]])
+// Las negritas de la ficha tienen que estar tal cual en un párrafo, en el texto publicado.
+for (const [local, ca] of [[registro, false]])
   for (const b of local.brechas) {
     const textos = [b.hechos, b.datos, b.respuesta, b.consejo].flatMap((texto) => parrafos(texto, ca))
     for (const frase of b.destacados?.split(' | ') ?? [])
@@ -158,19 +150,12 @@ for (const b of brechas) {
   assert.match(privacidad, /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/, 'Correo de ' + b.empresa)
   for (const { length } of [
     correo(privacidad, solicitud(b.nombre, b.aviso ?? b.fecha)),
-    correo(privacidad, solicitud(b.nombre, b.aviso ?? b.fecha, true), asuntoCa),
-    correo(privacidad, supresion(b.nombre, b.aviso ?? b.fecha, true), asuntoSupresionCa),
     correo(privacidad, supresion(b.nombre, b.aviso ?? b.fecha), asuntoSupresion),
   ])
     assert(length <= 2000, `Correo de ${length} caracteres en ${slug(b)}`)
 }
-assert.equal(parecidos('iberdola', empresas)[0].id, 'iberdrola')
+assert.equal(parecidos('senarecoom', empresas)[0].id, 'senarecom')
 assert.deepEqual(parecidos('xyzw', empresas), [])
-
-for (const { id, url } of medios) {
-  accessSync(`public/medios/${id}.svg`)
-  enlaceWeb(url)
-}
 
 // Sin recortes en Google ni textos repetidos entre páginas.
 const titles = new Set()
@@ -186,8 +171,8 @@ function verificarTextos(title, description, path) {
   titles.add(title)
   descriptions.add(description)
 }
-for (const ca of [false, true]) {
-  const local = ca ? traducirRegistro(registro) : registro
+for (const ca of [false]) {
+  const local = registro
   titles.clear()
   descriptions.clear()
   for (const b of local.brechas)
@@ -203,7 +188,7 @@ for (const ca of [false, true]) {
       (ca ? '/ca' : '') + '/empresa/' + id + '/',
     )
 }
-console.log(brechas.length + ' brechas de ' + empresas.length + ' empresas')
+console.log(brechas.length + ' brechas de ' + empresas.length + ' entidades')
 // Avisa sin fallar: una revisión atrasada no debe impedir publicar.
 const hoy = new Date().toISOString().slice(0, 10)
 for (const caso of brechas.filter((b) => b.revisar).sort((a, b) => a.revisar.localeCompare(b.revisar)))
@@ -219,7 +204,7 @@ const destacadas = graves.riesgos
 
 const host = process.argv.slice(2).find((argumento) => argumento !== '--todo')
 if (host) {
-  const site = 'https://brechas.es'
+  const site = 'https://brechasbo.com'
   const local = /\/\/(localhost|127\.)/.test(host)
   // Cloudflare bloquea a partir de 100 peticiones cada 10 segundos por IP, sin contar los archivos.
   // Se reparten de una en una: tras una ráfaga, la siguiente puede quedar bloqueada.
@@ -255,9 +240,9 @@ if (host) {
       ])
       .filter(([, casos]) => casos.length),
     [{ reiteradas: true }, brechas.filter((b) => historial.get(b.empresa).length > 1)],
-  ]
+  ].filter(([, casos]) => casos.length)
   const listas = new Map([
-    ['/', 10],
+    ['/', Math.min(10, brechas.length)],
     ...filtradas.flatMap(([filtros, casos]) => [
       [ruta('brechas', filtros), casos.length],
       ...['empresas', 'instituciones']
@@ -284,7 +269,7 @@ if (host) {
     '/proveedores/',
     '/sanciones/',
   ]
-  const paginas = [...castellano, ...castellano.map(enCa)]
+  const paginas = castellano
   const seguridad = [
     'Content-Security-Policy',
     'Strict-Transport-Security',
@@ -321,7 +306,6 @@ if (host) {
     return valor
   }
   assert.notEqual(await nonce(), await nonce())
-  assert.notEqual(await nonce('/ca/avisar/'), await nonce('/ca/avisar/'))
   // Solo el formulario permite el script antibots.
   const portada = await pedir('/')
   assert(!/nonce-|challenges/.test(portada.headers.get(seguridad[0])))
@@ -352,9 +336,10 @@ if (host) {
     assert(!excluida(path), 'Las reglas de precarga excluyen ' + path)
   assert(excluida('/avisar/'))
   assert(excluida('/mis-empresas/'))
-  assert(excluida(enCa('/mis-empresas/')))
-  assert(excluida(enCa('/avisar/')))
-  assert(!excluida(enCa('/brechas/')))
+  const datosPublicos = await (await pedir('/datos/brechas.json')).json()
+  assert.deepEqual(datosPublicos.map(slug), brechas.map(slug))
+  const csv = await (await pedir('/datos/brechas.csv')).text()
+  for (const b of brechas) assert(csv.includes(b.nombre), 'Falta ' + b.nombre + ' en el CSV')
   const sitemap = await pedir('/sitemap.xml')
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
@@ -379,24 +364,15 @@ if (host) {
     nuevas.filter((b) => b.revisar).length,
     'RSS pending scope',
   )
-  const rssCa = await pedir('/ca/rss.xml')
-  assert.match(rssCa.headers.get('content-type') ?? '', /application\/rss\+xml/)
-  const textoCa = await rssCa.text()
-  assert(textoCa.includes('<language>ca-ES</language>'))
-  assert.deepEqual(
-    [...textoCa.matchAll(/<guid isPermaLink="true">(.*?)<\/guid>/g)].map(([, url]) => url),
-    nuevas.map((b) => site + enCa('/brecha/' + slug(b) + '/')),
-    'RSS en catalán',
-  )
-  const image = await pedir('/registro.png')
+  const image = await pedir('/og/registro.png')
   assert.equal(image.headers.get('content-type'), 'image/png')
   await image.body.cancel()
-  for (const base of ['/', '/ca/']) {
+  for (const base of ['/']) {
     const manifest = await pedir(base + 'site.webmanifest')
     assert.equal(manifest.status, 200)
-    const { icons, screenshots, shortcuts, start_url, lang } = await manifest.json()
+    const { icons, screenshots = [], shortcuts, start_url, lang } = await manifest.json()
     assert.equal(start_url, base)
-    assert.equal(lang, base === '/' ? 'es-ES' : 'ca-ES')
+    assert.equal(lang, 'es-BO')
     for (const path of ['/favicon.ico', ...[...icons, ...screenshots].map((imagen) => imagen.src)]) {
       const icono = await pedir(path)
       assert.equal(icono.status, 200, path)
@@ -433,30 +409,18 @@ if (host) {
       )
     }
     assert(html.includes(`<html lang="${lang}"`), url)
-    for (const [codigo, destino] of [
-      ['es', path],
-      ['ca', enCa(path)],
-      ['x-default', path],
-    ])
-      assert(html.includes(`rel="alternate" hreflang="${codigo}" href="${site + destino}"`), url)
-    assert(html.includes(`id="idioma" href="${ca ? path : enCa(path)}"`), url)
-    if (ca) {
-      // Las descargas de la AEPD comparten URL. Todo enlace de navegación se queda en catalán.
-      for (const [etiqueta, destino] of html.matchAll(
-        /<(?:a|form)\b[^>]*?\s(?:href|action)="(\/[^"]*)"/g,
-      ))
-        if (!etiqueta.includes('id="idioma"'))
-          assert(
-            /^\/(ca\/|datos\/brechas-aepd\.(csv|json)$)/.test(destino),
-            `${url} enlaza a ${destino}`,
-          )
-    }
+    assert(
+      !/href="\/ca\/|tel:017|@brechas\.es|www\.aepd\.es|\b(?:NaN|RGPD|INCIBE|Yotpo)\b/.test(html),
+      url,
+    )
+    for (const color of ['#d52b1e', '#f6bc00', '#007934'])
+      assert(html.includes('stop-color="' + color + '"'), 'Falta el tricolor de Bolivia en ' + url)
     assert.equal(contar(html, /<h1\b/g), 1, path)
     assert(html.includes(`rel="canonical" href="${site + url}"`), path)
     assert(html.includes('rel="alternate" type="application/rss+xml"'), 'RSS discovery link in ' + path)
     assert(html.includes(`<a href="${enlace('/rss.xml')}"`), 'RSS footer link in ' + url)
     assert(html.includes(`property="og:url" content="${site + url}"`), path)
-    const imagen = url === '/' ? '/registro.png' : '/og' + url.slice(0, -1) + '.png'
+    const imagen = url === '/' ? '/og/registro.png' : '/og' + url.slice(0, -1) + '.png'
     assert(html.includes(`property="og:image" content="${site + imagen}"`), path)
     assert(html.includes(`name="twitter:image" content="${site + imagen}"`), path)
     for (const tag of ['og:image:alt', 'twitter:title', 'twitter:description', 'twitter:image:alt'])
@@ -493,7 +457,7 @@ if (host) {
         item.url === site + url && ['WebPage', 'CollectionPage', 'Article'].includes(item['@type']),
     )
     assert(page, url)
-    assert.equal(page.inLanguage, lang + '-ES', url)
+    assert.equal(page.inLanguage, lang + '-BO', url)
     if (/^\/guias\/./.test(path)) {
       assert.equal(page['@type'], 'Article', path)
       assert(page.citation.length && page.dateModified, 'Fuentes y fecha en ' + path)
@@ -614,7 +578,7 @@ if (host) {
     )
   }
   const revisadas = local || process.argv.includes('--todo') ? castellano : muestra()
-  for (const grupo of [revisadas, revisadas.map(enCa)]) {
+  for (const grupo of [revisadas]) {
     titles.clear()
     descriptions.clear()
     const pendientes = grupo.values()
@@ -635,7 +599,9 @@ if (host) {
 
   // Las entidades siguen el orden de las brechas: primero, la que tiene el aviso más reciente.
   const porAviso = await (await pedir(ruta('empresas', {}))).text()
-  const enLista = [...porAviso.matchAll(/<a class="row[^>]*href="\/empresa\/([^/]+)\/"/g)].map(([, id]) => id)
+  const enLista = [...porAviso.matchAll(/<a class="row[^>]*href="\/empresa\/([^/]+)\/"/g)].map(
+    ([, id]) => id,
+  )
   assert.ok(enLista.length, 'Lista de empresas')
   const incluidas = new Set(enLista)
   assert.deepEqual(
@@ -645,17 +611,16 @@ if (host) {
   )
 
   // Cada combinación de filtros tiene una sola URL.
-  const combinada = ruta('brechas', { anio: '2026', riesgo: 'Alto', q: 'dni' })
+  const combinada = ruta('brechas', { anio: '2026', riesgo: 'Sin determinar', q: 'viva' })
   for (const [origen, destino] of [
-    ['/brechas/?anio=2026&riesgo=alto&q=dni', combinada],
-    ['/brechas/riesgo-alto/2026/?q=dni', combinada],
+    ['/brechas/?anio=2026&riesgo=sin-determinar&q=viva', combinada],
+    ['/brechas/riesgo-sin-determinar/2026/?q=viva', combinada],
     ['/empresas/?anio=&riesgo=&reiteradas=1&q=', ruta('empresas', { reiteradas: true })],
-    ['/brechas/?anio=&riesgo=&sector=salud&q=', ruta('brechas', { sector: 'salud' })],
+    ['/brechas/?anio=&riesgo=&sector=mineria&q=', ruta('brechas', { sector: 'mineria' })],
     [
       '/brechas/?anio=&riesgo=&sector=&dato=cuenta-bancaria&q=',
       ruta('brechas', { dato: 'cuenta-bancaria' }),
     ],
-    ['/ca/bretxes/?dato=cuenta-bancaria', enCa(ruta('brechas', { dato: 'cuenta-bancaria' }))],
   ]) {
     const res = await pedir(origen)
     assert.equal(res.status, 301, origen)
@@ -664,16 +629,15 @@ if (host) {
   const busqueda = await (await pedir(combinada)).text()
   assert(busqueda.includes('noindex') && contar(busqueda, /href="\/brecha\//g) > 0)
   // Una búsqueda sin resultados propone nombres parecidos y cómo avisar.
-  for (const path of ['/brechas/?q=iberdola', '/empresas/?q=iberdola']) {
+  for (const path of ['/brechas/?q=senarecoom', '/empresas/?q=senarecoom']) {
     const [, vacia] = (await (await pedir(path)).text()).split('id="empty"')
-    assert(vacia.includes('href="/empresa/iberdrola/"') && vacia.includes('href="/avisar/"'), path)
+    assert(vacia.includes('href="/empresa/senarecom/"') && vacia.includes('href="/avisar/"'), path)
   }
   // Sin la barra final, la redirección es permanente.
   for (const path of [
     '/2026/',
-    '/ca/2026/',
     '/cve/',
-    '/guias/dni/',
+    '/guias/cedula/',
     '/brechas/2026/',
     `/brecha/${slug(brechas[0])}/`,
     `/empresa/${empresas[0].id}/`,
@@ -729,8 +693,8 @@ if (host) {
     aviso.sources.map((fuente) => fuente.url),
     fuentes.filter((fuente) => slug(fuente) === slug(ultima)).map((fuente) => fuente.url || null),
   )
-  const altas = brechas.filter((b) => b.riesgo === 'Alto')
-  const { structuredContent: amplia } = await buscar({ risk: 'high', limit: 3 })
+  const altas = brechas.filter((b) => b.riesgo === 'Sin determinar')
+  const { structuredContent: amplia } = await buscar({ risk: 'unknown', limit: 3 })
   assert.deepEqual(
     amplia.notices.map((b) => b.url),
     altas.slice(0, 3).map((b) => `${site}/brecha/${slug(b)}/`),
@@ -740,16 +704,18 @@ if (host) {
   assert(!amplia.notices.some((b) => b.whatHappened || b.sources))
   // La búsqueda no distingue las tildes.
   const [conTilde, sinTilde] = await Promise.all(
-    ['teléfono', 'telefono'].map((affectedData) => buscar({ affectedData })),
+    ['capacitación', 'capacitacion'].map((affectedData) => buscar({ affectedData })),
   )
   assert(conTilde.structuredContent.notices.length > 0)
   assert.deepEqual(conTilde, sinTilde)
   const categoriaMcp = categoriasDato.find((categoria) =>
     brechas.some((b) => expone(letrasDe.get(slug(b)), categoria)),
   )
-  const casosDato = brechas.filter((b) => expone(letrasDe.get(slug(b)), categoriaMcp))
+  const casosDato = categoriaMcp
+    ? brechas.filter((b) => expone(letrasDe.get(slug(b)), categoriaMcp))
+    : []
   const { structuredContent: porDato } = await buscar({
-    dataType: categoriaMcp.mcp,
+    dataType: (categoriaMcp ?? categoriasDato[0]).mcp,
     limit: 10,
   })
   assert.deepEqual(
@@ -824,7 +790,7 @@ if (host) {
     redirect: 'manual',
   })
   assert.equal(visita.headers.get('location'), '/conectar/')
-  const verificadas = revisadas.length * 2
+  const verificadas = revisadas.length
   console.log(
     verificadas +
       (verificadas < paginas.length ? ` de ${paginas.length}` : '') +

@@ -18,7 +18,7 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
 <Layout
   title={t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades')}
   description={t(
-    'Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa.',
+    'Qué hacer si se filtran datos de tu cédula, cuenta, tarjeta, contraseña, teléfono o salud. Pasos para protegerte y consultar a la entidad.',
     'Guies breus segons la dada filtrada. DNI, IBAN, targeta, contrasenya, telèfon o salut. Què pots fer avui, què cal vigilar i com preguntar a l’empresa.',
   )}
   items={datos.map((d) => datosConGuia[d].ruta)}
@@ -70,10 +70,8 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
         )}
       </li>
       <li>
-        <strong>{t('Pide ayuda.', 'Demana ajuda.')}</strong> {t('Llama al', 'Truca al')} <a href="tel:017">017</a>, la{' '}
-        <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">
-          {t('línea gratuita de INCIBE', 'línia gratuïta de l’INCIBE')}
-        </Externo>.
+        <strong>Pide ayuda.</strong> Para reportar llamadas o mensajes fraudulentos en Bolivia consulta
+        <Externo href="https://bloquealaestafa.att.gob.bo/">Bloquea la Estafa de la ATT</Externo>.
       </li>
     </ul>
     <Pregunta />

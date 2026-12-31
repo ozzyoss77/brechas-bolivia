@@ -47,12 +47,10 @@ export function anuario<T extends Ficha>(registro: T[]) {
     .map((dato) => ({ dato, cantidad: fichas.filter((b) => b.expuestos.includes(dato)).length }))
     .sort((a, b) => b.cantidad - a.cantidad)
 
-  // El origen se elige editorialmente. Las marcas y los enlaces salen del registro del año.
-  const yotpo = fichas.filter((b) => b.origen === 'yotpo')
   const plazos = fichas.map(diasHastaAviso)
   const espera = (desde: 'incidente' | 'deteccion') => {
     const dias = plazos.map((d) => d[desde]).filter((n) => n !== null)
-    return { casos: dias.length, mediana: dias.length ? mediana(dias) : null }
+    return { casos: dias.length, mediana: mediana(dias) }
   }
   return {
     ...resumen,
@@ -60,7 +58,6 @@ export function anuario<T extends Ficha>(registro: T[]) {
     maximo,
     sectores,
     categorias,
-    yotpo,
     revision: fichas
       .map((b) => b.revision)
       .sort()

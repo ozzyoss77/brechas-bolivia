@@ -4,7 +4,6 @@ import Layout from '../components/Layout.astro'
 import '../styles/cifras.css'
 import '../styles/registros.css'
 import Barras from '../components/Barras.astro'
-import Externo from '../components/Externo.astro'
 import Fila from '../components/Fila.astro'
 import Icon from '../components/Icon.astro'
 import { decimal } from '../data/aepd-formato'
@@ -23,9 +22,7 @@ const ordenados = (desde: Desde) =>
     .filter((c) => c.dias[desde] !== null)
     .map((c) => ({ ...c, n: c.dias[desde]!, inicio: c[desde]! }))
     .sort((a, b) => b.n - a.n || b.aviso.localeCompare(a.aviso))
-const incidente = ordenados('incidente')
-const deteccion = ordenados('deteccion')
-const total = casos.filter((c) => c.dias.incidente !== null || c.dias.deteccion !== null).length
+const conFechas = casos.filter((c) => c.dias.incidente !== null || c.dias.deteccion !== null)
 
 const tramos: [string, number, number][] = [
   [t('Hasta 3 días', 'Fins a 3 dies'), 0, 3],
@@ -47,7 +44,8 @@ const bloques = [
       'Días entre el primer día del incidente y el aviso, cuando las fuentes dan las dos fechas.',
       'Dies entre el primer dia de l’incident i l’avís, quan les fonts donen totes dues dates.',
     ),
-    lista: incidente,
+    lista: ordenados('incidente'),
+    etiqueta: t('días de mediana desde el incidente', 'dies de mediana des de l’incident'),
     verbo: t('Ocurrió el', 'Va passar'),
   },
   {
@@ -57,11 +55,12 @@ const bloques = [
       'Días entre el momento en que la entidad supo del problema y el aviso.',
       'Dies entre el moment en què l’entitat va tenir coneixement del problema i l’avís.',
     ),
-    lista: deteccion,
+    lista: ordenados('deteccion'),
+    etiqueta: t('días de mediana desde que se detectó', 'dies de mediana des que es va detectar'),
     verbo: t('Se detectó el', 'Es va detectar'),
   },
 ]
-const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) => c.n))]
+const bloquesConDatos = bloques.filter(({ lista }) => lista.length)
 ---
 
 <Layout
@@ -69,11 +68,8 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
     'Cuánto tardan las empresas en avisar de una brecha',
     'Quant triguen les empreses a avisar d’una bretxa',
   )}
-  description={t(
-    `La mitad de las entidades tardó ${decimal(medianas[0])} días o más en avisar desde el incidente. Comparamos las fechas de ${total} brechas documentadas en España.`,
-    `La meitat de les entitats va trigar ${decimal(medianas[0])} dies o més a avisar des de l’incident. Comparem les dates de ${total} bretxes documentades a Espanya.`,
-  )}
-  items={incidente.map((c) => `/brecha/${c.slug}/`)}
+  description="Días entre el incidente, su detección y el aviso, cuando las fuentes publican las fechas exactas en Bolivia."
+  items={conFechas.map((c) => `/brecha/${c.slug}/`)}
 >
   <div class="cifras registros">
     <a class="back" href={enlace('/')}>
@@ -83,48 +79,48 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
     <h1>{t('Cuánto tardan en avisar', 'Quant triguen a avisar')}</h1>
     <p class="entradilla">
       {t('La primera petición de nuestro', 'La primera petició del nostre')} <a href={enlace('/manifiesto/')}>{t('manifiesto', 'manifest')}</a> {t(
-        'es que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos. Esto es lo que tardan.',
+        'es que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos.',
         'és que les empreses ens avisin tan bon punt sàpiguen que una filtració compromet les nostres dades. Això és el que triguen.',
       )}
     </p>
-    <dl class="claves tres">
-      <div>
-        <dt>
-          {t('días de mediana desde el incidente', 'dies de mediana des de l’incident')}
-          <small>
-            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en')} <b>{incidente.length}</b> casos
-          </small>
-        </dt>
-        <dd>{decimal(medianas[0])}</dd>
-      </div>
-      <div>
-        <dt>
-          {t('días de mediana desde que se detectó', 'dies de mediana des que es va detectar')}
-          <small>
-            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en')} <b>{deteccion.length}</b> casos
-          </small>
-        </dt>
-        <dd>{decimal(medianas[1])}</dd>
-      </div>
-      <div>
-        <dt>
-          {t('brechas con alguna de estas fechas', 'bretxes amb alguna d’aquestes dates')}
-          <small>
-            {t('de las', 'de les')} <b>{brechas.length}</b> {t('del registro', 'del registre')}
-          </small>
-        </dt>
-        <dd>{total}</dd>
-      </div>
-    </dl>
-    <div class="pareja">
-      {bloques.map(({ titulo, lista }) => (
-        <figure class="grafica">
-          <h3>{titulo}</h3>
-          <p class="aclaracion">{t('Número de brechas en cada tramo.', 'Nombre de bretxes a cada tram.')}</p>
-          <Barras datos={repartir(lista)} total={lista.length} />
-        </figure>
-      ))}
-    </div>
+    {conFechas.length === 0 ? (
+      <p class="note">Aún faltan fechas exactas para calcular los plazos de aviso de las brechas del registro.</p>
+    ) : (
+      <>
+        <dl class="claves tres">
+          {bloques.map(({ etiqueta, lista }) => {
+            const valor = mediana(lista.map(({ n }) => n))
+            return (
+              <div>
+                <dt>
+                  {etiqueta}
+                  <small>{valor === null ? 'Sin fechas suficientes' : lista.length === 1 ? '1 caso' : lista.length + ' casos'}</small>
+                </dt>
+                <dd>{valor === null ? '—' : decimal(valor)}</dd>
+              </div>
+            )
+          })}
+          <div>
+            <dt>
+              {t('brechas con alguna de estas fechas', 'bretxes amb alguna d’aquestes dates')}
+              <small>
+                {t('de las', 'de les')} <b>{brechas.length}</b> {t('del registro', 'del registre')}
+              </small>
+            </dt>
+            <dd>{conFechas.length}</dd>
+          </div>
+        </dl>
+        <div class="pareja">
+          {bloquesConDatos.map(({ titulo, lista }) => (
+            <figure class="grafica">
+              <h3>{titulo}</h3>
+              <p class="aclaracion">{t('Número de brechas en cada tramo.', 'Nombre de bretxes a cada tram.')}</p>
+              <Barras datos={repartir(lista)} total={lista.length} />
+            </figure>
+          ))}
+        </div>
+      </>
+    )}
 
     <section aria-labelledby="leer">
       <h2 id="leer">{t('Cómo leer estos datos', 'Com cal llegir aquestes dades')}</h2>
@@ -134,15 +130,6 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
             'Una entidad puede no haberse enterado hasta semanas después o necesitar tiempo para saber a quién afecta.',
             'Una entitat pot haver trigat setmanes a assabentar-se’n o necessitar temps per saber a qui afecta.',
           )}
-        </li>
-        <li>
-          <strong>{t('Qué dice la ley.', 'Què diu la llei.')}</strong> {t(
-            'Tiene 72 horas para avisar a la autoridad desde que conoce la brecha. A las personas debe avisarlas «sin dilación indebida», y solo si hay un alto riesgo para ellas. Son los',
-            'Té 72 hores per avisar l’autoritat des que té coneixement de la bretxa. Ha d’avisar les persones «sense dilacions indegudes» i només si corren un risc alt. Ho estableixen els',
-          )}{' '}
-          <Externo href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679">
-            {t('artículos 33 y 34 del RGPD', 'articles 33 i 34 de l’RGPD')}
-          </Externo>.
         </li>
         <li>
           <strong>{t('Qué contamos como aviso.', 'Què comptem com a avís.')}</strong> {t(
@@ -159,7 +146,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
       </ul>
     </section>
 
-    {bloques.map(({ id, titulo, texto, lista, verbo }) => (
+    {bloquesConDatos.map(({ id, titulo, texto, lista, verbo }) => (
       <section aria-labelledby={id}>
         <h2 {id}>{titulo}</h2>
         <p class="aclaracion">{texto}</p>

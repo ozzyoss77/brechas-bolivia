@@ -1,5 +1,36 @@
 import { expect, test } from 'bun:test'
-import { frasePlazo } from '../src/data/plazos'
+import { frasePlazo, mediana } from '../src/data/plazos'
+import { delServidor } from './navegador'
+
+test('la mediana distingue entre fechas ausentes y avisos del mismo día', () => {
+  expect(mediana([])).toBeNull()
+  expect(mediana([0])).toBe(0)
+  expect(mediana([3, 0])).toBe(1.5)
+  expect(mediana([3, 0, 1])).toBe(1)
+})
+
+test('cada mediana corresponde al plazo que tiene fechas documentadas', async () => {
+  const pagina = await delServidor('/plazos/')
+  const valores = [...pagina.querySelectorAll('.claves dd')].map((dd) => dd.textContent)
+  const fechas = ['incidente', 'deteccion'].map((id) => !!pagina.getElementById(id))
+  if (!fechas.some(Boolean)) {
+    expect(valores).toEqual([])
+    expect(pagina.querySelector('main')?.textContent).toContain('faltan fechas exactas')
+    return
+  }
+  expect(valores).toHaveLength(3)
+  for (const [i, disponibles] of fechas.entries())
+    expect(valores[i]).toMatch(disponibles ? /^\d+([.,]\d+)?$/ : /^—$/)
+})
+
+test('los metadatos de sanciones describen las resoluciones del registro boliviano', async () => {
+  const pagina = await delServidor('/sanciones/')
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
+    const texto = pagina.querySelector(selector)?.getAttribute('content')
+    expect(texto).toContain('Bolivia')
+    expect(texto).not.toContain('no pagan multa')
+  }
+})
 
 test('dice que el aviso llegó el mismo día del incidente en lugar de «Pasaron 0 días»', () => {
   const dia = '2026-01-10'

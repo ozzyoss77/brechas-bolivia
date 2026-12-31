@@ -1,28 +1,21 @@
 // Aplica las migraciones pendientes a la base de datos local o, con --remoto, a la de producción.
 // En producción también publica el índice, los detalles y la versión en KV para evitar consultas a D1 en runtime.
-// Sin la carpeta migrations, la base de datos local recibe la muestra del registro.
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ejecutarCf, lanzarCf } from './cf.mjs'
-import { config } from './config.mjs'
-import { comprobarTraducciones } from './traducciones.mjs'
-import { leerRegistro } from './registro.mjs'
+import { config, conCuenta } from './config.mjs'
+import { directorio, leerRegistro } from './registro.mjs'
 import { detallar } from '../src/data/detalle.ts'
 import { leerDatos } from '../src/data/guias.ts'
 
 const remoto = process.argv.includes('--remoto')
-const muestra = !existsSync('migrations')
-if (!muestra && process.env.REGISTRO === 'muestra')
-  throw new Error('Hay migraciones privadas. Quita REGISTRO=muestra para aplicar esas migraciones.')
-if (remoto && muestra) throw new Error('Falta la carpeta migrations: la muestra no se publica')
-// Un despliegue no debe descubrir las traducciones pendientes cuando ya cambió D1.
-const registro = muestra ? null : leerRegistro()
-if (registro) comprobarTraducciones(registro)
-const argumentos = ['d1', 'migrations', 'apply', config.baseDatos]
+if (remoto && !(conCuenta && config.namespace && config.accountId))
+  throw new Error('Configura D1, KV y la cuenta de Brechas Bolivia antes de publicar.')
+const registro = leerRegistro()
+const argumentos = ['d1', 'migrations', 'apply', config.baseDatos, '--dir', directorio]
 if (!remoto) argumentos.push('--local')
-if (muestra) argumentos.push('--dir', 'muestra')
-console.log('Base de datos ' + (remoto ? 'de producción' : muestra ? 'local con la muestra' : 'local'))
+console.log('Brechas Bolivia · D1 ' + (remoto ? 'de producción' : 'local'))
 const { status, error } = lanzarCf(argumentos, { stdio: 'inherit' })
 if (error) console.error(error.message)
 const estado = status ?? 1
@@ -44,8 +37,6 @@ if (remoto && estado === 0 && config.namespace) {
       e.id,
       e.nombre,
       e.sector,
-      e.ibex35,
-      e.gran_empresa,
       e.publica,
       e.participacion_publica,
       traducciones.get(e.participacion_publica) ?? null,
@@ -79,7 +70,7 @@ if (remoto && estado === 0 && config.namespace) {
         stdio: 'inherit',
       })
     }
-    subir('datos-i4:' + version, JSON.stringify(indice))
+    subir('datos-i5:' + version, JSON.stringify(indice))
     subir('datos-d:' + version, JSON.stringify(detalle))
     ejecutarCf(
       ['kv', 'keys', 'put', 'datos-version', '--namespace-id', config.namespace, '--body', version],

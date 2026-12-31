@@ -9,41 +9,41 @@ import Marca from '../components/Marca.astro'
 import { idioma } from '../data/idioma'
 
 const { ca, t, enlace } = idioma(Astro.url)
-const direccion = 'https://brechas.es/mcp'
-const prompt = ca ? `Connecta’t a brechas.es, el registre públic de bretxes de seguretat a Espanya, perquè pugui fer-te preguntes sobre les bretxes.
+const direccion = 'https://brechasbo.com/mcp'
+const prompt = ca ? `Connecta’t a brechasbo.com, el registre públic de bretxes de seguretat a Espanya, perquè pugui fer-te preguntes sobre les bretxes.
 
 És un servidor MCP remot amb aquestes dades
-- Nom: brechas-es
+- Nom: brechas-bolivia
 - Adreça: ${direccion}
 - Tipus: HTTP (Streamable HTTP), sense compte ni contrasenya
 
-Si el pots afegir tu, fes-ho per a tots els meus projectes i digues-me si he de reiniciar res. Si no pots, explica’m pas a pas com l’he d’afegir en aquesta aplicació. Les instruccions són a https://brechas.es/ca/connectar/
+Si el pots afegir tu, fes-ho per a tots els meus projectes i digues-me si he de reiniciar res. Si no pots, explica’m pas a pas com l’he d’afegir en aquesta aplicació. Les instruccions són a https://brechasbo.com/ca/connectar/
 
-Quan em responguis amb dades del registre, fes-ho en català i enllaça la fitxa de cada bretxa a https://brechas.es/ca/bretxa/ amb el mateix identificador.` : `Conéctate a brechas.es, el registro público de brechas de seguridad en España, para que pueda preguntarte por ellas.
+Quan em responguis amb dades del registre, fes-ho en català i enllaça la fitxa de cada bretxa a https://brechasbo.com/ca/bretxa/ amb el mateix identificador.` : `Conéctate a brechasbo.com, el registro público de brechas de seguridad en Bolivia, para que pueda preguntarte por ellas.
 
 Es un servidor MCP remoto:
-- Nombre: brechas-es
+- Nombre: brechas-bolivia
 - Dirección: ${direccion}
 - Tipo: HTTP (Streamable HTTP), sin cuenta ni contraseña
 
-Si puedes añadirlo tú, hazlo para todos mis proyectos y dime si tengo que reiniciar algo. Si no puedes, explícame paso a paso cómo añadirlo en esta aplicación. Las instrucciones están en https://brechas.es/conectar/
+Si puedes añadirlo tú, hazlo para todos mis proyectos y dime si tengo que reiniciar algo. Si no puedes, explícame paso a paso cómo añadirlo en esta aplicación. Las instrucciones están en https://brechasbo.com/conectar/
 
 Cuando me respondas con datos del registro, enlaza la ficha de cada brecha.`
-const json = (servidor: object) => JSON.stringify({ mcpServers: { 'brechas-es': servidor } }, null, 2)
+const json = (servidor: object) => JSON.stringify({ mcpServers: { 'brechas-bolivia': servidor } }, null, 2)
 const programas = [
   {
     id: 'claude-code',
     logo: 'claudecode',
     nombre: 'Claude Code',
     donde: t('En la terminal:', 'Al terminal'),
-    codigo: `claude mcp add --transport http brechas-es ${direccion}`,
+    codigo: `claude mcp add --transport http brechas-bolivia ${direccion}`,
   },
   {
     id: 'codex',
     logo: 'openai',
     nombre: 'Codex',
     donde: t('En la terminal:', 'Al terminal'),
-    codigo: `codex mcp add brechas-es --url ${direccion}`,
+    codigo: `codex mcp add brechas-bolivia --url ${direccion}`,
   },
   {
     id: 'cursor',
@@ -68,16 +68,16 @@ const programas = [
 <Layout
   title={t('Conecta tu IA al registro de brechas', 'Connecta la teva IA al registre de bretxes')}
   description={t(
-    'Conecta Claude, ChatGPT u otro asistente a brechas.es y pregúntale por las brechas de seguridad en España. Es gratis y no necesitas una cuenta nuestra.',
-    'Connecta Claude, ChatGPT o un altre assistent a brechas.es i pregunta-li per les bretxes de seguretat a Espanya. És gratuït i no et cal cap compte nostre.',
+    'Conecta Claude, ChatGPT u otro asistente a brechasbo.com y pregúntale por las brechas de seguridad en Bolivia. Es gratis y no necesitas una cuenta nuestra.',
+    'Connecta Claude, ChatGPT o un altre assistent a brechasbo.com i pregunta-li per les bretxes de seguretat a Espanya. És gratuït i no et cal cap compte nostre.',
   )}
 >
   <article>
     <h1>{t('Pregunta al registro desde tu IA', 'Pregunta al registre des de la teva IA')}</h1>
     <p>
       {t(
-        'Conecta Claude, ChatGPT u otro asistente y pregúntale con tus palabras. Es gratis, no necesitas una cuenta en brechas.es y solo sirve para consultar.',
-        'Connecta Claude, ChatGPT o un altre assistent i pregunta-li amb les teves paraules. És gratuït, no et cal cap compte a brechas.es i només serveix per fer consultes.',
+        'Conecta Claude, ChatGPT u otro asistente y pregúntale con tus palabras. Es gratis, no necesitas una cuenta en brechasbo.com y solo sirve para consultar.',
+        'Connecta Claude, ChatGPT o un altre assistent i pregunta-li amb les teves paraules. És gratuït, no et cal cap compte a brechasbo.com i només serveix per fer consultes.',
       )}
     </p>
     <section class="prompt" aria-labelledby="prompt-titulo">
@@ -188,8 +188,8 @@ const programas = [
     <h2 id="preguntas">{t('Qué puedes preguntarle', 'Què li pots preguntar')}</h2>
     <ul class="preguntas">
       <li>{t(
-        '«¿Qué brechas ha tenido Iberdrola y qué datos se expusieron en cada una?»',
-        '«Quines bretxes ha tingut Iberdrola i quines dades es van exposar en cadascuna?»',
+        '«¿Qué brechas ha tenido Viva y qué datos se expusieron en cada una?»',
+        '«Quines bretxes ha tingut Viva i quines dades es van exposar en cadascuna?»',
       )}</li>
       <li>{t(
         '«¿En qué brechas de este mes se filtraron cuentas bancarias?»',

@@ -14,6 +14,7 @@ const { brechas, origenes } = registro(ca)
 
 const todos = origenes
   .map((o) => ({ ...o, casos: brechas.filter((b) => b.origen === o.id) }))
+  .filter(o => o.casos.length)
   .sort(
     (a, b) => b.casos.length - a.casos.length || b.casos[0].fecha.localeCompare(a.casos[0].fecha),
   )
@@ -46,6 +47,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
         'Moltes bretxes comencen en una empresa que treballa per a aquella a la qual vas donar les dades. Aquí agrupem les que tenen el mateix origen.',
       )}
     </p>
+    {!identificados && !anonimos.length && <p>Aún no se ha documentado un proveedor implicado en los casos del registro.</p>}
     <dl class="claves tres">
       <div>
         <dt>
@@ -73,7 +75,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
       </div>
     </dl>
 
-    <section aria-labelledby="grupos">
+    {grupos.length > 0 && <section aria-labelledby="grupos">
       <h2 id="grupos">{t('Un ataque, varias entidades', 'Un atac, diverses entitats')}</h2>
       {grupos.map((o) => (
         <div class="grupo" id={o.id}>
@@ -88,9 +90,9 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
           </ol>
         </div>
       ))}
-    </section>
+    </section>}
 
-    <section aria-labelledby="identificados">
+    {sueltos.length > 0 && <section aria-labelledby="identificados">
       <h2 id="identificados">{t('Otros orígenes identificados', 'Altres orígens identificats')}</h2>
       <p class="aclaracion">
         {t(
@@ -108,9 +110,9 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
           </Fila>
         ))}
       </ol>
-    </section>
+    </section>}
 
-    <section aria-labelledby="sin-nombrar">
+    {anonimos.length > 0 && <section aria-labelledby="sin-nombrar">
       <h2 id="sin-nombrar">{t('No dijeron qué proveedor fue', 'No van dir quin proveïdor va ser')}</h2>
       <p class="aclaracion">
         {t(
@@ -125,7 +127,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
           </Fila>
         ))}
       </ol>
-    </section>
+    </section>}
     <p class="note">
       {t(
         'Que una empresa comparta proveedor con otra no significa que su brecha tenga el mismo origen. Solo agrupamos casos cuando una fuente los relaciona. ¿Sabes qué proveedor falta?',

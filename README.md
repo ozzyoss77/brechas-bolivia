@@ -4,11 +4,7 @@ Brechas Bolivia es un **fork independiente de [midudev/brechas.es](https://githu
 
 El diseño, la huella y la arquitectura con Astro y Cloudflare Workers proceden de [brechas.es](https://brechas.es/). Las decisiones editoriales, los datos y los canales de contacto de la edición boliviana son responsabilidad de este fork.
 
-## Estado del proyecto
-
-La adaptación está en revisión local antes de su publicación. Por ahora, esta rama contiene el código de referencia de la edición española. El dominio previsto es `brechasbo.com`. Los datos de ejemplo y las instrucciones técnicas heredadas corresponden a España.
-
-## Alcance de la adaptación
+## Qué cambia para Bolivia
 
 - Las fichas citan fuentes públicas y distinguen los hechos confirmados de las investigaciones en curso. Si falta evidencia para evaluar el riesgo, la ficha indica «Sin determinar».
 - Las guías usan términos locales, como cédula de identidad y cuenta bancaria, y remiten a recursos de Bolivia.
@@ -20,6 +16,37 @@ La adaptación está en revisión local antes de su publicación. Por ahora, est
 Para corregir una ficha o proponer un caso ya público, incluye la fuente, la fecha y el dato que permite verificar. Para cambios de código, explica cómo probarlos. Dirige las propuestas sobre Bolivia a [este fork](https://github.com/ozzyoss77/brechas-bolivia).
 
 Todo lo que publiques en GitHub será visible. Evita compartir datos personales, archivos filtrados o mensajes confidenciales. Consulta la [política de seguridad](.github/SECURITY.md).
+
+## Estado de la edición
+
+En revisión local antes del despliegue en `brechasbo.com`. El RSS se genera al compilar con las últimas 50 altas como máximo. Puedes comprobarlo en [la vista previa local](http://127.0.0.1:8788/rss.xml). Los enlaces de cada entrada apuntan al dominio previsto. El correo de contacto y Telegram solo se muestran al configurar canales propios.
+
+## Revisión local
+
+Usa Node 24.20.0 y Bun 1.5.0. Desde la raíz del proyecto, ejecuta estos comandos sin credenciales.
+
+```sh
+bun install --frozen-lockfile
+npm run datos
+npm run build:ci
+npm test
+npm run preview
+```
+
+Abre [la portada local](http://127.0.0.1:8788/). Para detener la vista previa ejecuta `./node_modules/.bin/astro preview stop`. Para editar con recarga en vivo usa `npm run dev` tras preparar la D1 local.
+
+## Qué revisar
+
+- [Registro](http://127.0.0.1:8788/brechas/) con búsqueda, filtros, orden, empresas, instituciones, fichas, historial, cronología y fuentes.
+- [Mis empresas](http://127.0.0.1:8788/mis-empresas/), [guías](http://127.0.0.1:8788/guias/) y modelos de solicitud. La selección se conserva en el navegador.
+- [Estadísticas](http://127.0.0.1:8788/estadisticas/), [informe de 2026](http://127.0.0.1:8788/2026/), plazos, sanciones, proveedores y [CVE globales](http://127.0.0.1:8788/cve/). Las cifras bolivianas cuentan avisos documentados. Los apartados sin fuentes suficientes lo indican.
+- [Buzón cifrado](http://127.0.0.1:8788/avisar/), [RSS](http://127.0.0.1:8788/rss.xml), instalación como app, modo oscuro y [MCP](http://127.0.0.1:8788/conectar/). El endpoint local para clientes MCP es `http://127.0.0.1:8788/mcp`. Los enlaces canónicos y las instrucciones públicas apuntan al dominio previsto.
+
+## Datos y publicación
+
+Las [migraciones públicas](bolivia/migraciones/) alimentan tanto la compilación como D1. Las tres fichas con alcance pendiente se clasifican inicialmente como «Sin determinar». La ficha de la AGETIC distingue documentos de trabajo de datos personales. Las iniciales de las entidades son ilustrativas.
+
+Consulta [desarrollo y configuración de Cloudflare](DEVELOPMENT.md). La revisión local no requiere conectar una cuenta ni ejecutar comandos de despliegue.
 
 ## Créditos y licencia
 

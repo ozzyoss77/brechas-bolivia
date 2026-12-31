@@ -85,8 +85,6 @@ declare module 'virtual:registro-estatico' {
     e: [
       id: string,
       nombre: string,
-      ibex35: string | null,
-      gran_empresa: number,
       publica: 'empresa' | 'organismo' | null,
       participacion_publica: string | null,
       sector: string,

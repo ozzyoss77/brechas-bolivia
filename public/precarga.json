@@ -9,10 +9,7 @@
               "href_matches": [
                 "/avisar/",
                 "/mis-empresas/",
-                "/datos/*",
-                "/ca/avisar/",
-                "/ca/les-meves-empreses/",
-                "/ca/datos/*"
+                "/datos/*"
               ]
             }
           },

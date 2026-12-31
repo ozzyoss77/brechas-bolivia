@@ -616,6 +616,17 @@ textarea {
   --b3: color-mix(in srgb, var(--c) 25%, transparent);
   --b4: var(--b3);
 }
+.level4 {
+  --c: var(--muted);
+}
+.risk.level4::before,
+.niveles li.level4::before,
+.nivel.level4 {
+  background: none;
+  content: '—';
+  color: var(--muted);
+  line-height: 12px;
+}
 .level3 {
   --c: #4f9160;
   --b2: color-mix(in srgb, var(--c) 25%, transparent);
@@ -661,20 +672,22 @@ footer .frame {
    cuánto crece cada anillo: menos en el logo pequeño de la cabecera y el pie. */
 .huella {
   --respira: 0.018;
-  --amarillo: #f5ae00;
   flex: none;
   overflow: visible;
 }
 .marca-agua {
-  --amarillo: light-dark(#eeedeb, #201d1b);
-  stroke: var(--amarillo);
+  stroke: light-dark(#eeedeb, #201d1b);
+}
+/* En fondos oscuros, aumenta la luminosidad sin alterar las tres franjas. */
+#tricolor stop:first-child {
+  stop-color: light-dark(#d52b1e, #ff6055);
+}
+#tricolor stop:last-child {
+  stop-color: light-dark(#007934, #37c579);
 }
 .huella path {
   transform-box: view-box;
   transform-origin: 36px 38px;
-}
-.amarillo {
-  stroke: var(--amarillo, #f5ae00);
 }
 .huella path:nth-child(1) {
   --anillo: 5;

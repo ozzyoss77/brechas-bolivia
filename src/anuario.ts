@@ -9,7 +9,6 @@ const pasos = [...mandos.querySelectorAll<HTMLAnchorElement>('.progreso a')]
 const anterior = porId<HTMLButtonElement>('anterior')
 const siguiente = porId<HTMLButtonElement>('siguiente')
 const reproducir = porId<HTMLButtonElement>('reproducir')
-const idioma = porId<HTMLAnchorElement>('idioma')
 const indice = porId<HTMLDialogElement>('indice')
 let pagina = 0
 let reloj: number | undefined
@@ -71,7 +70,6 @@ function mostrar(destino: number, inicial = false) {
   // La URL se puede compartir sin llenar el historial de ocho entradas.
   if (hash !== location.hash)
     history.replaceState(history.state, '', location.pathname + location.search + hash)
-  idioma.hash = hash
   if (teniaFoco) enfocarEscena()
   else if (!inicial) porId('anuncio').textContent = pasos[pagina].getAttribute('aria-label')
   if (!inicial || hash) window.scrollTo(0, 0)

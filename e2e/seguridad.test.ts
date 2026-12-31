@@ -208,6 +208,9 @@ test('las filas escapan los textos y los atributos también al reutilizarlas', (
     expect(html).toContain('A &amp; B &quot;&lt;prueba&gt;&quot;')
     expect(html).not.toContain(' prueba="x')
     expect(html).not.toContain('<prueba>')
+    // Incluso si llega una fila de la versión anterior, solo mostramos los distintivos locales.
+    expect(html).not.toMatch(/IBEX|M€|i-factura|i-ibex/i)
+    expect(html).toContain('Participación pública')
   }
   expect(filasBrechas([caso])).toContain('loading="eager"')
 })

@@ -9,7 +9,7 @@ export const prerender = false
 // declara su versión en `_meta` y la repite en las cabeceras. En las anteriores se acuerda con `initialize`.
 const actual = '2026-07-28'
 const anteriores = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const servidor = { name: 'brechas-es', title: 'brechas.es', version: '1.1.0' }
+const servidor = { name: 'brechas-bolivia', title: 'brechasbo.com', version: '1.1.0' }
 const capacidades = { tools: {} }
 const campo = (nombre: string) => 'io.modelcontextprotocol/' + nombre
 const completoActual = { resultType: 'complete', _meta: { [campo('serverInfo')]: servidor } }
@@ -20,7 +20,7 @@ const listaAnterior = { tools: [herramienta] }
 const maxBytesCuerpo = 65_536
 const avisosLimite = {
   minuto: 'Too many searches. Wait a minute and try again.',
-  dia: 'Daily search limit reached. This register is for lookups, not for copying it. Browse it at https://brechas.es.',
+  dia: 'Daily search limit reached. This register is for lookups, not for copying it. Browse it at https://brechasbo.com.',
 }
 
 // El registro es público y no hay credenciales: también puede consultarse desde otras webs.

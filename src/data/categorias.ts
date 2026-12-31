@@ -26,8 +26,8 @@ const categoria = (
 /** En el orden en que se muestran: primero los más peligrosos en malas manos. */
 // prettier-ignore
 export const categoriasDato = [
-  categoria('d', 'dni-or-passport', 'DNI o pasaporte', 'DNI o passaport', 'DNI o pasaporte', 'DNI o passaport'),
-  categoria('g', 'dni-copy', 'Copia del DNI', 'Còpia del DNI', 'copias del DNI', 'còpies del DNI'),
+  categoria('d', 'dni-or-passport', 'Cédula o pasaporte', 'DNI o passaport', 'Cédula o pasaporte', 'DNI o passaport'),
+  categoria('g', 'dni-copy', 'Copia de la cédula', 'Còpia de la cédula', 'copias de la cédula', 'còpies de la cédula'),
   categoria('c', 'password', 'Contraseña', 'Contrasenya', 'contraseñas', 'contrasenyes'),
   categoria('t', 'card', 'Tarjeta', 'Targeta', 'datos de tarjetas', 'dades de targetes'),
   categoria('i', 'bank-account', 'Cuenta bancaria', 'Compte bancari', 'cuentas bancarias', 'comptes bancaris'),

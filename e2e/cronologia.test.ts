@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test'
 import { $, delServidor } from './navegador'
 
-for (const [ruta, novedad] of [
-  ['/brecha/icav-2026-12-29/', 'Última novedad'],
-  ['/ca/bretxa/icav-2026-12-29/', 'Darrera novetat'],
-])
+for (const [ruta, novedad] of [['/brecha/viva-2026-12-24/', 'Última novedad']])
   test('cuenta qué ha ido pasando, de lo último a lo primero: ' + ruta, async () => {
     const pagina = await delServidor(ruta!)
     const hitos = [...pagina.querySelectorAll('.cronologia li')]
@@ -20,6 +17,6 @@ for (const [ruta, novedad] of [
   })
 
 test('no la muestra en los casos sin cronología', async () => {
-  const pagina = await delServidor('/brecha/diputacioncadiz-2026-11-23/')
+  const pagina = await delServidor('/brecha/agetic-2025-10-03/')
   expect(pagina.querySelector('.cronologia, .ultima-novedad')).toBeNull()
 })

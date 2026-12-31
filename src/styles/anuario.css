@@ -73,12 +73,6 @@ body.anuario[data-escena='cap-7'] {
 .cabecera-anual .brand {
   margin-right: auto;
 }
-.cabecera-anual .brand .huella path {
-  stroke: currentColor;
-}
-.cabecera-anual .brand .huella path[stroke] {
-  stroke: var(--acento);
-}
 .cabecera-anual #idioma {
   position: static;
   margin: 0;

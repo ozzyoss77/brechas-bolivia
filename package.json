@@ -1,25 +1,25 @@
 {
-  "name": "brechas-es",
+  "name": "brechas-bolivia",
   "type": "module",
   "private": true,
   "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "astro preview --host 127.0.0.1 --port 8788",
     "check": "astro check",
-    "deploy": "cf deploy",
+    "deploy": "node scripts/config.mjs && cf deploy",
     "datos": "node scripts/datos.mjs",
-    "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
-    "informes": "node scripts/informes.mjs",
+    "avisos": "node scripts/avisos.mjs",
     "cve": "node scripts/cve.mjs",
-    "muestra": "node scripts/muestra.mjs",
-    "catala": "node scripts/catala.mjs",
     "verificar": "node scripts/verificar.mjs",
     "e2e": "bun e2e/previa.ts",
-    "build:ci": "bun run verificar && bun run check && cf build",
-    "deploy:ci": "cf deploy --prebuilt"
+    "build:ci": "npm run verificar && npm run check && cf build",
+    "deploy:ci": "node scripts/config.mjs --prebuilt && cf deploy --prebuilt",
+    "test": "npm run e2e",
+    "respaldo:local": "node scripts/respaldo.mjs --local",
+    "respaldo:r2": "node scripts/respaldo.mjs --remote"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
@@ -33,7 +33,8 @@
     "@types/bun": "^1.5.0",
     "cf": "1.4.0",
     "happy-dom": "21.0.4",
-    "typescript": "^6.0.0"
+    "typescript": "^6.0.0",
+    "wrangler": "4.177.0"
   },
   "trustedDependencies": [
     "sharp",
@@ -43,6 +44,7 @@
   "overrides": {
     "css-select": "7.0.0",
     "css-what": "8.1.0",
-    "domutils": "4.1.2"
+    "domutils": "4.1.2",
+    "ws": "8.23.4"
   }
 }

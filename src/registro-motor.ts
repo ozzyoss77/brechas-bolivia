@@ -18,17 +18,12 @@ import { contiene, palabras } from './data/busqueda'
 import { cabecera, expandir, type IndiceBusqueda } from './data/indice-busqueda'
 import { filasBrechas, filasEmpresas, gruposExplorar, pestanas } from './data/filas'
 import { categoriaPorClave, expone } from './data/categorias'
-import { enCa, sinIdioma, idioma } from './data/idioma'
+import { sinIdioma, idioma } from './data/idioma'
 import { sinResultados } from './data/sin-resultados'
 import { conMarca } from './data/textos'
 
 const { ca, enlace } = idioma(location)
 const inicio = enlace('/')
-const cambio = document.querySelector<HTMLAnchorElement>('#idioma')!
-function actualizarIdioma(url: string) {
-  const es = sinIdioma(url)
-  cambio.href = ca ? es : enCa(es)
-}
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!
 const buscar = campo<HTMLInputElement>('buscar')
@@ -89,18 +84,16 @@ export function iniciar(
       const conteo = new Int32Array(raw.e.length)
       // Las brechas vienen de la más reciente a la más antigua: la primera de cada entidad es la última.
       const ultimas = new Map<number, string>()
-      const clavesSector = raw.e.map((e) => claveSector(e[6]))
+      const clavesSector = raw.e.map((e) => claveSector(e[4]))
       const brechas: BrechaLocal[] = new Array(raw.b.length)
       for (let i = 0; i < raw.b.length; i++) {
         const [ei, fechaIso, riesgoIdx, resumen, revisar, letras] = raw.b[i]
-        const [id, nombre, ibex35, gran_empresa, publica, participacion_publica] = raw.e[ei]
+        const [id, nombre, publica, participacion_publica] = raw.e[ei]
         conteo[ei]++
         if (!ultimas.has(ei)) ultimas.set(ei, fechaIso)
         brechas[i] = {
           empresa: id,
           nombre,
-          ibex35,
-          gran_empresa,
           publica,
           participacion_publica,
           fecha: fechaIso,
@@ -115,20 +108,18 @@ export function iniciar(
       const repetidas = new Set<string>()
       const empresasOrdenadas: Empresa[] = []
       for (const [i, ultima] of ultimas) {
-        const [id, nombre, ibex35, gran_empresa, publica, participacion_publica] = raw.e[i]
+        const [id, nombre, publica, participacion_publica] = raw.e[i]
         if (conteo[i] > 1) repetidas.add(id)
         empresasOrdenadas.push({
           id,
           nombre,
-          ibex35,
-          gran_empresa,
           publica,
           participacion_publica,
           brechas: conteo[i],
           ultima,
         })
       }
-      const sectores = [...new Set(raw.e.map((e) => e[6]))]
+      const sectores = [...new Set(raw.e.map((e) => e[4]))]
       return { version: raw.v, brechas, empresasOrdenadas, repetidas, sectores }
     })
     .catch(() => null)
@@ -237,14 +228,6 @@ function aplicarSeo(descripcion: string, noindex: boolean, canonical: string) {
     robots.name = 'robots'
     robots.content = 'max-image-preview:large'
     frag.append(link, robots)
-    const es = sinIdioma(new URL(canonical).pathname)
-    for (const [hreflang, href] of Object.entries({ es, ca: enCa(es), 'x-default': es })) {
-      const alternativo = document.createElement('link')
-      alternativo.rel = 'alternate'
-      alternativo.hreflang = hreflang
-      alternativo.href = href
-      frag.append(alternativo)
-    }
   }
   document.head.append(frag)
 }
@@ -270,7 +253,6 @@ const guardarPortada = () => {
       document.title = titulo
       buscador.action = ruta('brechas', {}, ca)
       fijarOrden()
-      actualizarIdioma(url)
       aplicarSeo(descripcion, false, canonical)
       document.querySelector<HTMLElement>('.todas')!.hidden = false
       actual = url
@@ -352,7 +334,6 @@ export async function actualizar(
   document.getElementById('total')!.textContent = total
   document.title = conMarca(pagina)
   aplicarSeo(descripcion, noindex, canonical)
-  actualizarIdioma(url)
   buscador.action = ruta(vistaFinal, {}, ca)
   marcarMenu(vistaFinal)
   fijarOrden(filtrosFinal.orden)

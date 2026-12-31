@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro'
 import { idioma } from '../data/idioma'
 
 const { lang, t, enlace } = idioma(Astro.url)
+const correo = import.meta.env.PUBLIC_CORREO_AVISOS
 const minimo = 20
 const maximo = 3000
 
@@ -50,7 +51,7 @@ export const prerender = false
               height="52"
               viewBox="0 0 72 76"
               fill="none"
-              stroke="#c9201f"
+              stroke="url(#tricolor)"
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="3.6"
@@ -160,23 +161,13 @@ export const prerender = false
         'La bústia conserva l’avís xifrat durant 30 dies. No et podem respondre per aquesta via. Cap canal garanteix l’anonimat absolut. Quan l’envies, Turnstile, de Cloudflare, comprova que no ets un programa.',
       )} <a href={enlace('/criterios/#privacidad')}>{t('Más sobre privacidad', 'Més informació sobre privacitat')}</a>
     </p>
-    <h2>{t('Por correo electrónico', 'Per correu electrònic')}</h2>
-    <p id="correo">
-      {t('Escribe a', 'Escriu a')} <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> {t(
-        'si quieres que podamos responderte. El correo revela tu dirección a',
-        'si vols que et puguem respondre. El correu revela la teva adreça a',
-      )} <a href={enlace('/criterios/#responsable')}>{t('quien gestiona la web', 'qui gestiona el web')}</a> {t(
-        'y puede incluir otros datos que te identifiquen. La primera revisión está automatizada y los mensajes más sencillos reciben una respuesta automática.',
-        'i pot incloure altres dades que t’identifiquin. La primera revisió està automatitzada i els missatges més senzills reben una resposta automàtica.',
-      )}
-      <a href={enlace('/criterios/#correo')}>{t('Cómo tratamos esos datos', 'Com tractem aquestes dades')}</a>
-    </p>
-    <p id="pendiente" hidden>
-      {t(
-        'El buzón de correo todavía no está verificado. Mientras tanto, utiliza el formulario.',
-        'La bústia de correu encara no està verificada. Mentrestant, fes servir el formulari.',
-      )}
-    </p>
+    {correo && (
+      <section id="correo" hidden>
+        <h2>Por correo electrónico</h2>
+        <p>Escribe a <a href={'mailto:' + correo}>{correo}</a> si necesitas una respuesta.
+          El correo revela tu dirección y puede incluir otros datos que te identifiquen.</p>
+      </section>
+    )}
   </article>
   <script src="../aviso.ts"></script>
 </Layout>

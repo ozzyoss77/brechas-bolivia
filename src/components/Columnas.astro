@@ -17,7 +17,7 @@ const pico = mensual.findIndex(({ valor }) => valor === maximo)
 
 // Entre dos y cuatro líneas de referencia en valores redondos.
 const base = 10 ** Math.floor(Math.log10(maximo))
-const paso = [0.2, 0.5, 1, 2, 5].map((factor) => factor * base).find((valor) => maximo / valor <= 4)!
+const paso = Math.max(1, [0.2, 0.5, 1, 2, 5].map((factor) => factor * base).find((valor) => maximo / valor <= 4)!)
 const marcas = Array.from({ length: Math.floor(maximo / paso) }, (_, i) => (i + 1) * paso)
 
 const alto = 240

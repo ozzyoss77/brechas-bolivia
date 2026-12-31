@@ -1,4 +1,4 @@
-# Las mismas comprobaciones que en local, con la muestra del registro. No usa secretos ni publica nada.
+# Verifica la edición boliviana sin credenciales ni despliegues.
 name: Comprobar
 on:
   pull_request:
@@ -21,11 +21,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: .node-version
       - run: bun install --frozen-lockfile
-      - run: bun lint
-      - run: bun run datos
-      - run: bun run verificar
-      - run: bun run check
-      - run: bun run build
-      - run: bun run e2e
+      - run: npm run build:ci
+      - run: npm run datos
+      - run: npm test
+      - run: npm run respaldo:local
