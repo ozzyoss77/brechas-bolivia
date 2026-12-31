@@ -19,7 +19,7 @@ Todo lo que publiques en GitHub será visible. Evita compartir datos personales,
 
 ## Estado de la edición
 
-En revisión local antes del despliegue en `brechasbo.com`. El RSS se genera al compilar con las últimas 50 altas como máximo. Puedes comprobarlo en [la vista previa local](http://127.0.0.1:8788/rss.xml). Los enlaces de cada entrada apuntan al dominio previsto. El correo de contacto y Telegram solo se muestran al configurar canales propios.
+La edición está publicada en [brechasbo.com](https://brechasbo.com/) con Cloudflare Workers. El [canal RSS](https://brechasbo.com/rss.xml) incluye hasta las 50 altas más recientes. Para proponer una corrección o comunicar un incidente, usa el [formulario de avisos cifrados](https://brechasbo.com/avisar/). La edición boliviana aún no ofrece contacto por correo ni canal de Telegram.
 
 ## Revisión local
 
@@ -40,7 +40,7 @@ Abre [la portada local](http://127.0.0.1:8788/). Para detener la vista previa ej
 - [Registro](http://127.0.0.1:8788/brechas/) con búsqueda, filtros, orden, empresas, instituciones, fichas, historial, cronología y fuentes.
 - [Mis empresas](http://127.0.0.1:8788/mis-empresas/), [guías](http://127.0.0.1:8788/guias/) y modelos de solicitud. La selección se conserva en el navegador.
 - [Estadísticas](http://127.0.0.1:8788/estadisticas/), [informe de 2026](http://127.0.0.1:8788/2026/), plazos, sanciones, proveedores y [CVE globales](http://127.0.0.1:8788/cve/). Las cifras bolivianas cuentan avisos documentados. Los apartados sin fuentes suficientes lo indican.
-- [Buzón cifrado](http://127.0.0.1:8788/avisar/), [RSS](http://127.0.0.1:8788/rss.xml), instalación como app, modo oscuro y [MCP](http://127.0.0.1:8788/conectar/). El endpoint local para clientes MCP es `http://127.0.0.1:8788/mcp`. Los enlaces canónicos y las instrucciones públicas apuntan al dominio previsto.
+- [Buzón cifrado](http://127.0.0.1:8788/avisar/), [RSS](http://127.0.0.1:8788/rss.xml), instalación como app, modo oscuro y [MCP](http://127.0.0.1:8788/conectar/). El endpoint local para clientes MCP es `http://127.0.0.1:8788/mcp`. Los enlaces canónicos y las instrucciones públicas apuntan a `brechasbo.com`.
 
 ## Datos y publicación
 
