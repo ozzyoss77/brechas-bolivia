@@ -4,6 +4,14 @@ import { $, abrir, delServidor } from './navegador'
 
 beforeAll(() => abrir('/criterios/'))
 
+test('el pie acredita el original y explica el uso de cookies en la edición boliviana', () => {
+  const pie = $('footer .credito')
+  expect($('a[href="https://github.com/midudev/brechas.es"]', pie).textContent).toBe('midudev')
+  expect(pie.textContent).toContain('sin patrocinadores ni cookies de seguimiento')
+  expect($('a[href="/criterios/#cookies"]', pie).textContent).toBe('cookies de seguridad')
+  expect($('#cookies').textContent).toBe('Cookies')
+})
+
 test('el menú se cierra al girar una tableta y al salir de la página', () => {
   const { happyDOM } = window as unknown as Window
   const { innerWidth, innerHeight } = window
