@@ -409,6 +409,8 @@ if (host) {
     const res = await pedir(url)
     assert.equal(res.status, 200, url)
     const html = await res.text()
+    // Incluye los datos estructurados que leen los buscadores.
+    assert.doesNotMatch(html, /github\.com\/[^/"'\s]+\/brechas-bolivia\b|>\s*Código fuente\s*</i, path)
     assert.deepEqual(proteccion(res), referencia, 'Cabeceras de seguridad en ' + path)
     if (path === '/mis-empresas/' || path === '/avisar/')
       assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin', path)

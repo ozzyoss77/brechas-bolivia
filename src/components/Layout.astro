@@ -62,7 +62,6 @@ const publisher = {
   logo: { '@type': 'ImageObject', url: origin + '/icon-512.png', width: 512, height: 512 },
   description: lema,
   publishingPrinciples: absolute('/criterios/'),
-  sameAs: ['https://github.com/ozzyoss77/brechas-bolivia'],
 }
 const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
@@ -226,10 +225,7 @@ const secciones: [string, [string, string, SvgIconName?][]][] = [
   ],
   [
     t('Colabora', 'Col·labora'),
-    [
-      [t('Avisar de una brecha', 'Avisa d’una bretxa'), '/avisar/', 'sobre'],
-      [t('Código fuente', 'Codi font'), 'https://github.com/ozzyoss77/brechas-bolivia', 'codigo'],
-    ],
+    [[t('Avisar de una brecha', 'Avisa d’una bretxa'), '/avisar/', 'sobre']],
   ],
 ]
 // Las fichas y los listados filtrados marcan su sección.
