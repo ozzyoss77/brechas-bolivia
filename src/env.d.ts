@@ -4,9 +4,11 @@ declare module 'cloudflare:workers' {
     AVISOS: import('@cloudflare/workers-types').KVNamespace
     BUSQUEDAS: import('@cloudflare/workers-types').RateLimit
     TURNSTILE?: string
+    ALERTA_BUZON?: string
   }
   export const exports: {
     Limite: import('@cloudflare/workers-types').DurableObjectNamespace<import('./limite').Limite>
+    AlertaBuzon: import('@cloudflare/workers-types').DurableObjectNamespace<import('./alerta-buzon').AlertaBuzon>
   }
   export const DurableObject: typeof import('@cloudflare/workers-types').CloudflareWorkersModule.DurableObject
   export const waitUntil: (tarea: Promise<unknown>) => void

@@ -21,7 +21,11 @@ export default defineConfig({
       AVISOS: bindings.kv({ id: config.namespace }),
       BUSQUEDAS: bindings.rateLimit({ namespace: '20261224', simple: { limit: 120, period: 60 } }),
       TURNSTILE: bindings.secret(),
+      ...(config.zona ? { ALERTA_BUZON: bindings.secret() } : {}),
     },
-    exports: { Limite: exports.durableObject({ storage: 'sqlite' }) },
+    exports: {
+      Limite: exports.durableObject({ storage: 'sqlite' }),
+      AlertaBuzon: exports.durableObject({ storage: 'sqlite' }),
+    },
   },
 })

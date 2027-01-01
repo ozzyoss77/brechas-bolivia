@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
-import { env } from 'cloudflare:workers'
+import { env, waitUntil } from 'cloudflare:workers'
+import { programarAlerta } from '../../alerta-buzon'
 import { entretener, esGuion, permitir } from '../../data/abuso'
 import { leerCuerpo } from '../../data/cuerpo'
 import { esPersona } from '../../data/turnstile'
@@ -40,6 +41,7 @@ export const ALL: APIRoute = async ({ request, url }) => {
     await AVISOS.put(nombre, data.toBase64(), {
       expirationTtl: 30 * 86400,
     })
+    if (env.ALERTA_BUZON && url.hostname === 'brechasbo.com') waitUntil(programarAlerta())
     return response(201)
   } catch {
     return response(503)

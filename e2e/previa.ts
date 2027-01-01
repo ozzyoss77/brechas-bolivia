@@ -41,6 +41,7 @@ if (import.meta.main) {
     // Las demás pruebas usan fichas de la muestra española o sus rutas en catalán.
     const bolivia = [
       'aislamiento',
+      'alerta-buzon',
       'anuario',
       'avisar',
       'cf',
