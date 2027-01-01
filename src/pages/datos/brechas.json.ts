@@ -1,3 +1,4 @@
+import { estadoInvestigacion } from '../../data/registro'
 import { brechas } from 'virtual:registro-estatico'
 
 export const prerender = true
@@ -10,6 +11,7 @@ export const GET = () =>
       fecha: b.fecha,
       titulo: b.titulo,
       riesgo: b.riesgo,
+      ...(b.investigacion ? { estadoEditorial: estadoInvestigacion, revisar: b.revisar } : {}),
       alcancePendiente: !!b.revisar,
       hechos: b.hechos,
       datos: b.datos,

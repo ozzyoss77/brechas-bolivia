@@ -74,6 +74,7 @@ type FilaIndice = [
   tituloCa: string,
   datosCa: string,
   letras: string,
+  investigacion: boolean,
 ]
 type FilaDetalle = [id: string, hechos: string, respuesta: string, consejo: string]
 type FilaFuente = [id: string, titulo: string, url: string]
@@ -97,13 +98,14 @@ interface Comprobacion {
 
 const intervaloSuave = 5 * 60_000
 const intervaloDuro = 15 * 60_000
-const formato = '5'
+const formato = '6'
+const fijada: string | undefined = import.meta.env.DEV ? undefined : import.meta.env.BRECHAS_REGISTRO
 const alfabeticoEs = new Intl.Collator('es').compare
 const alfabeticoCa = new Intl.Collator('ca').compare
 const ultimaMigracion =
-  "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
+  "SELECT name version FROM d1_migrations ORDER BY id DESC LIMIT 1"
 const sqlBrechas = `SELECT b.rowid, b.empresa, b.fecha, b.riesgo, b.resumen, b.titulo, b.hechos, b.datos, b.respuesta,
-    b.consejo, b.revision, b.revisar, b.expuestos, r.ca resumenCa, t.ca tituloCa, d.ca datosCa
+    b.consejo, b.revision, b.revisar, b.investigacion, b.expuestos, r.ca resumenCa, t.ca tituloCa, d.ca datosCa
    FROM brechas b
    LEFT JOIN traducciones r ON r.original = b.resumen
    LEFT JOIN traducciones t ON t.original = b.titulo
@@ -203,6 +205,7 @@ async function refrescar() {
 
 /** Versión de los datos. Un cambio tarda cinco minutos en verse y, si no hay visitas, quince como máximo. */
 export async function version() {
+  if (fijada) return fijada
   // En desarrollo, los cambios se ven al momento.
   if (import.meta.env.DEV) await comprobar()
   else if (edad() > intervaloDuro) await refrescar()
@@ -237,6 +240,7 @@ async function cargarDesdeDB() {
     db.prepare(sqlFuentes),
   ])
   const v = (migracion.results[0] as { version: string }).version
+  if (fijada && fijada !== v) throw Error('La migración de D1 no coincide con la compilación')
   const brechasRaw = brechasRes.results as FilaBrechaDB[]
   // rowid crece con cada alta: el mismo día, primero la última añadida.
   brechasRaw.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : b.rowid - a.rowid))
@@ -269,6 +273,7 @@ async function cargarDesdeDB() {
       b.tituloCa ?? b.titulo,
       b.datosCa ?? b.datos,
       detallar(b.datos, leerDatos(b.expuestos)),
+      !!b.investigacion,
     ]),
   }
   const detalle: CopiaDetalle = {
@@ -323,6 +328,7 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       tituloCa,
       datosCa,
       letras,
+      investigacion,
     ] = copia.b[i]
     const entidad = entidades.get(empresa)!
     const id = empresa + '-' + fecha
@@ -339,6 +345,7 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       letras,
       revision,
       revisar,
+      investigacion,
       slug: id,
       fechaMs: Date.parse(fecha),
     }
@@ -471,7 +478,7 @@ export async function leerIndice(ca = false): Promise<Indice> {
 }
 
 async function indiceBase(): Promise<Indice> {
-  if (!import.meta.env.DEV && !comprobacion) {
+  if (!fijada && !import.meta.env.DEV && !comprobacion) {
     // En un centro de datos sin «version» en caché, consulta KV o carga todo en una sola ida a D1.
     await recuperarVersion()
     if (!comprobacion) {
@@ -490,7 +497,7 @@ function indiceDeCopia(copia: CopiaIndice): Indice {
   // Otra visita puede haber terminado la misma carga o avanzado de versión durante la espera.
   if (indiceMemoria?.version === copia.v) return indiceMemoria
   const indice = construirIndice(copia)
-  if (comprobacion?.version === copia.v) indiceMemoria = indice
+  if ((fijada || comprobacion?.version) === copia.v) indiceMemoria = indice
   return indice
 }
 
@@ -500,7 +507,7 @@ export async function leerDetalles(): Promise<Detalles> {
   const copia = await obtenerCopiaDetalle(actual)
   if (detallesMemoria?.version === copia.v) return detallesMemoria
   const detalles = construirDetalles(copia)
-  if (comprobacion?.version === copia.v) detallesMemoria = detalles
+  if ((fijada || comprobacion?.version) === copia.v) detallesMemoria = detalles
   return detalles
 }
 

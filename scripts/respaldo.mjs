@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
+import { estadoInvestigacion } from '../src/data/registro.ts'
 import { leerRegistro } from './registro.mjs'
 
 const archivo = '.cloudflare/output/v1/workers/default/assets/datos/brechas.json'
@@ -15,6 +16,7 @@ const esperadas = brechas.map((b) => ({
   fecha: b.fecha,
   titulo: b.titulo,
   riesgo: b.riesgo,
+  ...(b.investigacion ? { estadoEditorial: estadoInvestigacion, revisar: b.revisar } : {}),
   alcancePendiente: !!b.revisar,
   hechos: b.hechos,
   datos: b.datos,

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ejecutarCf, lanzarCf } from './cf.mjs'
 import { config, conCuenta } from './config.mjs'
-import { directorio, leerRegistro } from './registro.mjs'
+import { directorio, leerRegistro, ultimaMigracion } from './registro.mjs'
 import { detallar } from '../src/data/detalle.ts'
 import { leerDatos } from '../src/data/guias.ts'
 
@@ -22,13 +22,13 @@ const estado = status ?? 1
 process.exitCode = estado
 
 if (remoto && estado === 0 && config.namespace) {
-  const sql = "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
+  const sql = "SELECT name version FROM d1_migrations ORDER BY id DESC LIMIT 1"
   const salida = ejecutarCf(['d1', 'query', config.baseDatos, '--sql=' + sql], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   const version = JSON.parse(salida)[0]?.results?.[0]?.version
-  if (!version) throw new Error('No se pudo leer la versión de d1_migrations')
+  if (version !== ultimaMigracion()) throw new Error('D1 y la revisión local no coinciden')
   const { brechas, empresas, fuentes, traducciones } = registro
   const slug = (b) => b.empresa + '-' + b.fecha
   const indice = {
@@ -54,6 +54,7 @@ if (remoto && estado === 0 && config.namespace) {
       traducciones.get(b.titulo),
       traducciones.get(b.datos),
       detallar(b.datos, leerDatos(b.expuestos)),
+      !!b.investigacion,
     ]),
   }
   const detalle = {
@@ -69,8 +70,13 @@ if (remoto && estado === 0 && config.namespace) {
       ejecutarCf(['kv', 'keys', 'put', clave, '--namespace-id', config.namespace, '--file', ruta], {
         stdio: 'inherit',
       })
+      const leido = ejecutarCf(['kv', 'keys', 'get', clave, '--namespace-id', config.namespace], {
+        encoding: 'utf8',
+        maxBuffer: 32 * 1024 * 1024,
+      })
+      if (leido.trimEnd() !== contenido) throw new Error('KV no coincide con el registro')
     }
-    subir('datos-i5:' + version, JSON.stringify(indice))
+    subir('datos-i6:' + version, JSON.stringify(indice))
     subir('datos-d:' + version, JSON.stringify(detalle))
     ejecutarCf(
       ['kv', 'keys', 'put', 'datos-version', '--namespace-id', config.namespace, '--body', version],

@@ -47,6 +47,7 @@ interface BrechaLocal extends Distintivos {
   letras: string
   resumen: string
   revisar: boolean
+  investigacion: boolean
   /** Vacío hasta la primera búsqueda. Ver prepararTextos. */
   texto: string
 }
@@ -87,7 +88,7 @@ export function iniciar(
       const clavesSector = raw.e.map((e) => claveSector(e[4]))
       const brechas: BrechaLocal[] = new Array(raw.b.length)
       for (let i = 0; i < raw.b.length; i++) {
-        const [ei, fechaIso, riesgoIdx, resumen, revisar, letras] = raw.b[i]
+        const [ei, fechaIso, riesgoIdx, resumen, revisar, letras, investigacion] = raw.b[i]
         const [id, nombre, publica, participacion_publica] = raw.e[ei]
         conteo[ei]++
         if (!ultimas.has(ei)) ultimas.set(ei, fechaIso)
@@ -102,6 +103,7 @@ export function iniciar(
           letras,
           resumen,
           revisar: !!revisar,
+          investigacion: !!investigacion,
           texto: '',
         }
       }

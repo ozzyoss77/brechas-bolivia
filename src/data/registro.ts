@@ -8,7 +8,10 @@ export interface Distintivos {
   /** Entidad pública con participación minoritaria y su porcentaje. */
   participacion_publica: string | null
 }
+export const estadoInvestigacion = 'En investigación por Brechas Bolivia'
+
 export interface Resumen extends Distintivos {
+  investigacion?: boolean
   empresa: string
   nombre: string
   fecha: string

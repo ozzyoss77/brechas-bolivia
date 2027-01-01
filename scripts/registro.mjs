@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 export const directorio = 'bolivia/migraciones'
 
+// La revisión de datos viaja dentro del Worker. Otra migración no cambia ese despliegue.
+export const ultimaMigracion = () => readdirSync(directorio).filter((f) => f.endsWith('.sql')).sort().at(-1)
+
 const consultas = [
   'SELECT b.*, b.rowid AS alta, e.nombre FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY b.fecha DESC, b.rowid DESC',
   'SELECT id, nombre, sector, publica, participacion_publica, privacidad FROM empresas ORDER BY id',

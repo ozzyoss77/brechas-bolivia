@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro'
 import { registro } from 'virtual:registro-estatico'
 import { ultimasAltas } from '../data/altas'
 import { idioma, nivel, sectorLocal } from '../data/idioma'
-import { avisoDel, fecha } from '../data/registro'
+import { avisoDel, estadoInvestigacion, fecha } from '../data/registro'
 
 export const prerender = true
 
@@ -32,7 +32,7 @@ export const GET: APIRoute = ({ site, url }) => {
       <pubDate>${rfc822(b.publicada)}</pubDate>
       <category>${escapar(sectorLocal(b.sector, ca))}</category>
       <category>${t('Riesgo', 'Risc')} ${riesgo}</category>
-      <description>${descripcion}. ${contexto}</description>
+      <description>${descripcion}. ${contexto}${b.investigacion ? ' ' + estadoInvestigacion + '.' : ''}</description>
     </item>`
   })
   const xml =

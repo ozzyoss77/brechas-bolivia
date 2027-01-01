@@ -4,6 +4,7 @@ import { categoriasDato, claveDeCategoria } from './categorias'
 import { claveSector, elegirIdioma, nivel, localizar, sectorLocal } from './idioma'
 import { esc } from './html'
 import {
+  estadoInvestigacion,
   fecha,
   miniatura,
   original,
@@ -137,7 +138,7 @@ function fila(dato: Caso | Empresa, inmediata: boolean, ca: boolean) {
   const dia = caso ? dato.fecha : dato.ultima
   const tiempo = `<time datetime="${esc(dia)}">${fecha(dia, true, ca)}</time>`
   const html = caso
-    ? `<a class="row grid" href="${localizar('/brecha/', ca)}${esc(slug(dato))}/">${tiempo}${nombre}<span class="data">${esc(dato.resumen)}</span><span class="risk level${riesgos.indexOf(dato.riesgo)}">${esc(nivel(dato.riesgo, ca))}</span></a>`
+    ? `<a class="row grid" href="${localizar('/brecha/', ca)}${esc(slug(dato))}/">${tiempo}${nombre}<span class="data">${esc(dato.resumen)}${dato.investigacion ? `<br><b>${estadoInvestigacion}</b>` : ''}</span><span class="risk level${riesgos.indexOf(dato.riesgo)}">${esc(nivel(dato.riesgo, ca))}</span></a>`
     : `<a class="row grid" href="${localizar('/empresa/', ca)}${esc(dato.id)}/">${nombre}<span>${Number(dato.brechas)}</span>${tiempo}</a>`
   if (!inmediata) cache.set(dato, html)
   return html

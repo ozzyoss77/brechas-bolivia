@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { estilos } from './scripts/estilos.mjs'
-import { leerRegistro } from './scripts/registro.mjs'
+import { leerRegistro, ultimaMigracion } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
 import { codigoTema } from './src/data/tema.ts'
@@ -94,6 +94,7 @@ function registroEstaticoPlugin() {
               destacados: b.destacados?.split(' | ') ?? [],
               revision: b.revision,
               revisar: b.revisar,
+              investigacion: !!b.investigacion,
               expuestos: leerDatos(b.expuestos),
               incidente: b.incidente,
               deteccion: b.deteccion,
@@ -129,6 +130,7 @@ function registroEstaticoPlugin() {
               b.resumen,
               b.revisar ? 1 : 0,
               detallar(b.datosOriginales, b.expuestos),
+              b.investigacion,
             ]),
           }
           const v = createHash('sha256').update(JSON.stringify(listas)).digest('base64url').slice(0, 10)
@@ -220,6 +222,7 @@ export default defineConfig({
     plugins: [registroEstaticoPlugin(), ultimaAltaPlugin()],
     build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
     define: {
+      'import.meta.env.BRECHAS_REGISTRO': JSON.stringify(ultimaMigracion()),
       'import.meta.env.BRECHAS_BUILD': JSON.stringify(versionBuild),
       'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hash(codigoTransiciones)),
       'import.meta.env.BRECHAS_TEMA_HASH': JSON.stringify(hash(codigoTema)),

@@ -16,7 +16,7 @@ import { idioma, sinIdioma } from '../src/data/idioma.ts'
 import { parecidos } from '../src/data/parecidos.ts'
 import { diasHastaAviso } from '../src/data/plazos.ts'
 import { asuntoSupresion, correo, solicitud, supresion } from '../src/data/pregunta.ts'
-import { avisoDel, graves, original, riesgos, slug } from '../src/data/registro.ts'
+import { avisoDel, estadoInvestigacion, graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
   descripcionBrecha,
@@ -338,6 +338,18 @@ if (host) {
   assert(excluida('/mis-empresas/'))
   const datosPublicos = await (await pedir('/datos/brechas.json')).json()
   assert.deepEqual(datosPublicos.map(slug), brechas.map(slug))
+  const listaEditorial = await (await pedir('/brechas/')).text()
+  for (const [i, caso] of brechas.entries()) {
+    for (const campo of ['nombre', 'titulo', 'riesgo', 'hechos', 'datos', 'respuesta', 'consejo', 'revision'])
+      assert.equal(datosPublicos[i][campo], caso[campo], slug(caso) + ' · ' + campo)
+    assert.equal(datosPublicos[i].alcancePendiente, !!caso.revisar)
+    assert.equal(datosPublicos[i].estadoEditorial, caso.investigacion ? estadoInvestigacion : undefined)
+    assert.equal(datosPublicos[i].revisar, caso.investigacion ? caso.revisar : undefined)
+    assert.deepEqual(datosPublicos[i].fuentes, fuentes.filter(f => slug(f) === slug(caso)).map(f => [f.titulo, f.url]))
+    const fila = listaEditorial.split(`href="/brecha/${slug(caso)}/"`)[1]?.split('</a>')[0]
+    assert(fila, 'Falta la fila de ' + slug(caso))
+    assert.equal(fila.includes(estadoInvestigacion), !!caso.investigacion, slug(caso))
+  }
   const csv = await (await pedir('/datos/brechas.csv')).text()
   for (const b of brechas) assert(csv.includes(b.nombre), 'Falta ' + b.nombre + ' en el CSV')
   const sitemap = await pedir('/sitemap.xml')
@@ -356,6 +368,7 @@ if (host) {
     nuevas.map((b) => `${site}/brecha/${slug(b)}/`),
     'RSS items',
   )
+  assert.equal(rssText.split(estadoInvestigacion).length - 1, nuevas.filter((b) => b.investigacion).length)
   const rssItems = nuevas.length
   assert.equal(contar(rssText, /<category>/g), rssItems * 2, 'RSS categories')
   assert.equal(contar(rssText, /Aviso del \d/g), rssItems, 'RSS breach dates')
@@ -495,7 +508,9 @@ if (host) {
         certificados.length,
         path,
       )
-      const { fecha, revision, titulo } = brechas.find((b) => path === `/brecha/${slug(b)}/`)
+      const { fecha, revision, titulo, investigacion, revisar } = brechas.find((b) => path === `/brecha/${slug(b)}/`)
+      assert.equal(html.includes(estadoInvestigacion), !!investigacion, path)
+      if (investigacion) assert(html.includes(`<time datetime="${revisar}"`), path)
       assert.equal(page.headline, ca ? registro.traducciones.get(titulo) : titulo, url)
       assert(
         html.includes(`${avisoDel(fecha, ca)}<time datetime="${fecha}"`),

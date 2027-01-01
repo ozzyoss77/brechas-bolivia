@@ -225,7 +225,7 @@ export function textosListado(
       ? titulo
       : enBolivia
   if (vista === 'brechas' && !detalle && !filtros.q) {
-    const anio = new Date().getFullYear()
+    const anio = new Intl.DateTimeFormat('es-BO', { year: 'numeric', timeZone: 'America/La_Paz' }).format(new Date())
     return {
       titulo,
       pagina: t(

@@ -22,7 +22,7 @@ import { datosCruzables } from '../../data/cruce'
 import { claveSector, esInstitucion, ruta } from '../../data/filtros'
 import { datosConGuia, nombreDato } from '../../data/guias'
 import { frasePlazo } from '../../data/plazos'
-import { avisoDel, fecha } from '../../data/registro'
+import { avisoDel, estadoInvestigacion, fecha } from '../../data/registro'
 import { de, descripcionBrecha, tituloBrecha } from '../../data/textos'
 import { esProveedorAjeno } from '../../data/proveedor-ajeno'
 import { idioma, esCa, sectorLocal, nivel } from '../../data/idioma'
@@ -101,6 +101,12 @@ const ultimoDia = b.cronologia.at(-1)?.dia
       </div>
     </div>
     <h1>{b.titulo}</h1>
+    {b.investigacion && b.revisar && (
+      <p>
+        <strong>{estadoInvestigacion}</strong><br />
+        Próxima revisión el <time datetime={b.revisar}>{fecha(b.revisar, false, ca)}</time>.
+      </p>
+    )}
     {ultimoDia && (
       <p class="ultima-novedad">
         <strong>{t('Última novedad', 'Darrera novetat')}, <time datetime={ultimoDia}>{fecha(ultimoDia, false, ca)}</time>:</strong>{' '}

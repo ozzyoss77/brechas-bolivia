@@ -99,6 +99,7 @@ declare module 'virtual:registro-estatico' {
       revisar: 0 | 1,
       /** Letras de los datos expuestos, como «dneo». Ver cruzables en cruce.ts. */
       expuestos: string,
+      investigacion?: 0 | 1,
     ][]
   }
   export function registro(ca: boolean): {
